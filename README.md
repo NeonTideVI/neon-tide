@@ -16,8 +16,8 @@ installer, no internet needed.
 
 ## From a hobby project to a community project
 
-Neon Tide started as a hobby project: one person, Rust, and a lot of evenings spent staring at
-dumps of a GTA VI save. It got further than expected. It decrypts the save, finds the values that
+Neon Tide started as a hobby project: one person, Rust, and a lot of evenings spent working out
+the 32-bit hashes in a GTA VI save. It got further than expected. It decrypts the save, finds the values that
 matter and writes them back exactly the way the game does. Now it has hit the limit of what one
 person can work out alone.
 
