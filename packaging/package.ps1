@@ -55,7 +55,7 @@ Windows 10 or 11, 64-bit. The step-by-step guide for getting your save off the P
 ---
 
 "@
-[IO.File]::WriteAllText((Join-Path $dist 'notes.md'), $download.Replace("`r`n", "`n") + $section + "`n`n**SHA-256 of NeonTide.exe:** ``$hash```n", $utf8)
+[IO.File]::WriteAllText((Join-Path $dist 'notes.md'), $download.Replace("`r`n", "`n").TrimEnd() + "`n`n" + $section + "`n`n**SHA-256 of NeonTide.exe:** ``$hash```n", $utf8)
 
 if ($env:GITHUB_OUTPUT) { "version=$version" | Out-File -Append -Encoding utf8 -FilePath $env:GITHUB_OUTPUT }
 "Neon Tide $version"
