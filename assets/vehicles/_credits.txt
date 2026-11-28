@@ -1,0 +1,312 @@
+Vehicle pictures in this folder come from the GTA Wiki (https://gta.wiki), which publishes its content under
+the Creative Commons BY-NC-SA 3.0 licence: credit the GTA Wiki, non-commercial use only, share alike.
+The pictures show Grand Theft Auto VI, (c) Rockstar Games. Resized and converted to JPEG for this tool.
+
+model	vehicle	file on GTA Wiki	page
+biff	Biff	Biff-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Biff-GTAVI-FrontQuarter.png
+dominator	Dominator	Dominator-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Dominator-GTAVI-FrontQuarter.png
+stanierg2	Stanier G2	StanierG2-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:StanierG2-GTAVI-FrontQuarter.png
+ruiner	'82 Ruiner	Ruiner1982-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Ruiner1982-GTAVI-FrontQuarter.png
+meritlx	'20 Impaler	20Impaler-GTAVI-FrontQuarter.jpg	https://gta.wiki/w/File:20Impaler-GTAVI-FrontQuarter.jpg
+aleutian	Aleutian	Aleutian-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Aleutian-GTAVI-FrontQuarter.png
+cavalcade3	Cavalcade XL	CavalcadeXL-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:CavalcadeXL-GTAVI-FrontQuarter.png
+banshee	Banshee	Banshee-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Banshee-GTAVI-FrontQuarter.png
+buffalo	'07 Buffalo	07Buffalo-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:07Buffalo-GTAVI-FrontQuarter.png
+baller2	Baller	13Baller-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:13Baller-GTAVI-FrontQuarter.png
+granger	Granger	Granger-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Granger-GTAVI-FrontQuarter.png
+packer	Packer	Packer-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Packer-GTAVI-FrontQuarter.png
+buffalo6	'19 Buffalo	19Buffalo-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:19Buffalo-GTAVI-FrontQuarter.png
+coquette	Coquette	Coquette-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Coquette-GTAVI-FrontQuarter.png
+schafters	Schafter S	SchafterS-GTAVI-FrontQuarter.jpg	https://gta.wiki/w/File:SchafterS-GTAVI-FrontQuarter.jpg
+reclaimer	Reclaimer	Reclaimer-GTAVI-FrontQuarter.jpg	https://gta.wiki/w/File:Reclaimer-GTAVI-FrontQuarter.jpg
+bison3800	Bison 3800	Bison3800-GTAVI-FrontQuarter.jpg	https://gta.wiki/w/File:Bison3800-GTAVI-FrontQuarter.jpg
+drafter	8F Drafter	8FDrafter-GTAVI-FrontQuarter.jpg	https://gta.wiki/w/File:8FDrafter-GTAVI-FrontQuarter.jpg
+dubsta	Dubsta	Dubsta-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Dubsta-GTAVI-FrontQuarter.png
+granger3600lx	Granger 3600LX	Granger3600LX-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Granger3600LX-GTAVI-FrontQuarter.png
+schafter3	Schafter V12	SchafterV12-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:SchafterV12-GTAVI-FrontQuarter.png
+emperor	'85 Emperor	Emperor1985-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Emperor1985-GTAVI-FrontQuarter.png
+animus	Animus	Animus-GTAVI-FrontQuarter.jpg	https://gta.wiki/w/File:Animus-GTAVI-FrontQuarter.jpg
+coquette2	'64 Coquette	64Coquette-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:64Coquette-GTAVI-FrontQuarter.png
+dominatorbuggy	'67 Dominator Buggy	DominatorBuggy-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:DominatorBuggy-GTAVI-FrontQuarter.png
+grouse	'92 Grouse	Grouse-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Grouse-GTAVI-FrontQuarter.png
+bobcatxl	'84 Bobcat XL	BobcatXL1984-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:BobcatXL1984-GTAVI-FrontQuarter.png
+asterope2	Asterope GZ	AsteropeGZ-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:AsteropeGZ-GTAVI-FrontQuarter.png
+picador	'72 Picador	Picador-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Picador-GTAVI-FrontQuarter.png
+phoenix	'77 Phoenix	Phoenix1977-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Phoenix1977-GTAVI-FrontQuarter.png
+primo	Primo	Primo-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Primo-GTAVI-FrontQuarter.png
+greta	Greta	Greta-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Greta-GTAVI-FrontQuarter.png
+moocher	'83 Moocher	Moocher-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Moocher-GTAVI-FrontQuarter.png
+intruder	Intruder	Intruder-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Intruder-GTAVI-FrontQuarter.png
+sovereign107	Sovereign 107	Sovereign107-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Sovereign107-GTAVI-FrontQuarter.png
+vigero3	Vigero ZX Convertible	VigeroZXConvertible-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:VigeroZXConvertible-GTAVI-FrontQuarter.png
+hustler	'32 Hustler	Hustler1932-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Hustler1932-GTAVI-FrontQuarter.png
+bison900	'95 Bison 900	Bison900-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Bison900-GTAVI-FrontQuarter.png
+chavosxs	Dinka Chavos Xs	ChavosXS-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:ChavosXS-GTAVI-FrontQuarter.png
+caddy	Caddy	Caddy-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Caddy-GTAVI-FrontQuarter.png
+comet7	Comet S2	CometS2-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:CometS2-GTAVI-FrontQuarter.png
+reclaimerclassic	'70 Reclaimer	Reclaimer1970-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Reclaimer1970-GTAVI-FrontQuarter.png
+sandkingxt	Sandking XT	SandkingXT-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:SandkingXT-GTAVI-FrontQuarter.png
+tiptruck	D7700	D7700-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:D7700-GTAVI-FrontQuarter.png
+cypher	Cypher	Cypher-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Cypher-GTAVI-FrontQuarter.png
+journey	'78 Journey	Journey1978-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Journey1978-GTAVI-FrontQuarter.png
+benson	'97 Benson	Benson1997-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Benson1997-GTAVI-FrontQuarter.png
+minivan	Sojourn	Sojourn-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Sojourn-GTAVI-FrontQuarter.png
+caracara4x4	Caracara 4x4	Caracara4x4-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Caracara4x4-GTAVI-FrontQuarter.png
+montagnexl	Montagne XL	MontagneXL-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:MontagneXL-GTAVI-FrontQuarter.png
+rebel	'84 Rebel	Rebel-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Rebel-GTAVI-FrontQuarter.png
+yosemite1500	Yosemite 1500	Yosemite1500-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Yosemite1500-GTAVI-FrontQuarter.png
+speedo	Speedo	Speedo-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Speedo-GTAVI-FrontQuarter.png
+penumbra	Penumbra	Penumbra-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Penumbra-GTAVI-FrontQuarter.png
+trotter	'95 Trotter	Trotter1995-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Trotter1995-GTAVI-FrontQuarter.png
+sungrazer	'61 Sungrazer	Sungrazer1961-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Sungrazer1961-GTAVI-FrontQuarter.png
+montagnepu	Montagne Pickup	MontagnePickup-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:MontagnePickup-GTAVI-FrontQuarter.png
+iota	Iota	Iota-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Iota-GTAVI-FrontQuarter.png
+erode	Erode	Erode-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Erode-GTAVI-FrontQuarter.png
+ragno	Ragno	Ragno-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Ragno-GTAVI-FrontQuarter.png
+rubble	Rubble	Rubble-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Rubble-GTAVI-FrontQuarter.png
+dominator7	Dominator ASP	DominatorASP-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:DominatorASP-GTAVI-FrontQuarter.png
+allander	Allander	Allander-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Allander-GTAVI-FrontQuarter.png
+phantom3	'81 Phantom Custom	PhantomCustom1981-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PhantomCustom1981-GTAVI-FrontQuarter.png
+firetruk2	Pumper	Pumper-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Pumper-GTAVI-FrontQuarter.png
+ambulance	Ambulance	Ambulance-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Ambulance-GTAVI-FrontQuarter.png
+boxville	Boxville	Boxville-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Boxville-GTAVI-FrontQuarter.png
+sandking_4dr	Sandking XL	SandkingXL-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:SandkingXL-GTAVI-FrontQuarter.png
+maverick	Buckingham Maverick	Maverick-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Maverick-GTAVI-FrontQuarter.png
+mb210	Mb2-10	MB210-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:MB210-GTAVI-FrontQuarter.png
+blast	Blast	Blast-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Blast-GTAVI-FrontQuarter.png
+blista2	'85 Blista	Donnie'sBlista1985-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Donnie'sBlista1985-GTAVI-FrontQuarter.png
+bogan	Bogan	Bogan-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Bogan-GTAVI-FrontQuarter.png
+stanier	'98 Stanier	Stanier1998-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Stanier1998-GTAVI-FrontQuarter.png
+rumpo	Rumpo	Rumpo-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Rumpo-GTAVI-FrontQuarter.png
+mule	Mule	Mule-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Mule-GTAVI-FrontQuarter.png
+shifter	Shifter	Shifter-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Shifter-GTAVI-FrontQuarter.png
+hauler	Hauler	Hauler-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Hauler-GTAVI-FrontQuarter.png
+guardiantx2	Guardian TX2	GuardianTX2-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:GuardianTX2-GTAVI-FrontQuarter.png
+tribike	Aerobike	Aerobike-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Aerobike-GTAVI-FrontQuarter.png
+airtug	Airtug	Airtug-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Airtug-GTAVI-FrontQuarter.png
+akane	Akane	Akane-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Akane-GTAVI-FrontQuarter.png
+bison	Bison	Bison-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Bison-GTAVI-FrontQuarter.png
+bison1800	Bison 1800	Bison1800-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Bison1800-GTAVI-FrontQuarter.png
+burrito	'98 Burrito	Burrito1998-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Burrito1998-GTAVI-FrontQuarter.png
+carbonizzare	Carbonizzare	Carbonizzare-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Carbonizzare-GTAVI-FrontQuarter.png
+coach	Dashound	Dashound-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Dashound-GTAVI-FrontQuarter.png
+crane	Cr5013	CR5013-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:CR5013-GTAVI-FrontQuarter.png
+coastguard	Garda	Garda-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Garda-GTAVI-FrontQuarter.png
+hellion	'95 Hellion	Hellion1995-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Hellion1995-GTAVI-FrontQuarter.png
+feroci	'98 Feroci	Feroci1998-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Feroci1998-GTAVI-FrontQuarter.png
+gresleyxt	Gresley XT	GresleyXT-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:GresleyXT-GTAVI-FrontQuarter.png
+eboost	Fan-E	FanE-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:FanE-GTAVI-FrontQuarter.png
+forklift	Lifta	Lifta-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Lifta-GTAVI-FrontQuarter.png
+montagne	Montagne	Montagne-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Montagne-GTAVI-FrontQuarter.png
+italirsx	Itali RSX	ItaliRSX-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:ItaliRSX-GTAVI-FrontQuarter.png
+growler	Growler	Growler-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Growler-GTAVI-FrontQuarter.png
+furia	Furia	Furia-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Furia-GTAVI-FrontQuarter.png
+astron	Astron	Astron-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Astron-GTAVI-FrontQuarter.png
+zorrusso	Zorrusso	Zorrusso-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Zorrusso-GTAVI-FrontQuarter.png
+lowline	Lowline	Lowline-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Lowline-GTAVI-FrontQuarter.png
+rancher	'86 Rancher	Rancher1986-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Rancher1986-GTAVI-FrontQuarter.png
+rentalbus	Rentalbus	RentalBus-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:RentalBus-GTAVI-FrontQuarter.png
+rhode	Rugger Rhode	Rhode-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Rhode-GTAVI-FrontQuarter.png
+sfb1000	Sfb 1000	SFB1000-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:SFB1000-GTAVI-FrontQuarter.png
+sultan	Sultan	Sultan-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Sultan-GTAVI-FrontQuarter.png
+yougaxl	'79 Youga XL	YougaXL1979-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:YougaXL1979-GTAVI-FrontQuarter.png
+vstr	V-Str	VSTR-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:VSTR-GTAVI-FrontQuarter.png
+walton	'81 Walton	Walton1981-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Walton1981-GTAVI-FrontQuarter.png
+contender	Contender	Contender-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Contender-GTAVI-FrontQuarter.png
+stockade	'99 Stockade	Stockade-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Stockade-GTAVI-FrontQuarter.png
+wastelander	Wastelander	Wastelander-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Wastelander-GTAVI-FrontQuarter.png
+lazer	P-996 Lazer	P996LAZER-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:P996LAZER-GTAVI-FrontQuarter.png
+bus2	Bus	Bus-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Bus-GTAVI-FrontQuarter.png
+pmp700	Pmp 700	PMP700-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PMP700-GTAVI-FrontQuarter.png
+shuttle	Shuttle	Shuttle-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Shuttle-GTAVI-FrontQuarter.png
+tulip	'72 Tulip	Jason'sTulip1972-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Jason'sTulip1972-GTAVI-FrontQuarter.png
+dominatorclassic	'65 Dominator	Vicki'sDominator1965-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Vicki'sDominator1965-GTAVI-FrontQuarter.png
+mambagt	'64 Mamba GT	MambaGT-GTAVI-OfficialScreenshot-UltimateEdition-WymanCarCollection01.png	https://gta.wiki/w/File:MambaGT-GTAVI-OfficialScreenshot-UltimateEdition-WymanCarCollection01.png
+alvinov1	Alvino V1	AlvinoV1-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:AlvinoV1-GTAVI-AnExtendedLook.png
+lombike	Lombike	LomBike-GTAVI-WebsiteBackground-Music03.png	https://gta.wiki/w/File:LomBike-GTAVI-WebsiteBackground-Music03.png
+clarion	Clarion	Clarion-GTAVI-Trailer1.png	https://gta.wiki/w/File:Clarion-GTAVI-Trailer1.png
+shasa	Shasa	Shasa-GTAVI-OfficialScreenshot-ViceCity15.png	https://gta.wiki/w/File:Shasa-GTAVI-OfficialScreenshot-ViceCity15.png
+yakuruna	CALDER YAKURUNA (one of these two vehicle models)	Yakuruna-GTAVI-OfficialScreenshot-ViceCity17.jpg	https://gta.wiki/w/File:Yakuruna-GTAVI-OfficialScreenshot-ViceCity17.jpg
+elegy	'90 Elegy	Elegy1990-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Elegy1990-GTAVI-AnExtendedLook.png
+fr36	Fr36	FR36-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:FR36-GTAVI-AnExtendedLook.png
+tempesta	Tempesta	Tempesta-GTAVI-AnExtendedLook-1.png	https://gta.wiki/w/File:Tempesta-GTAVI-AnExtendedLook-1.png
+thrax	Thrax	Thrax-GTAVI-LaunchTrailer.png	https://gta.wiki/w/File:Thrax-GTAVI-LaunchTrailer.png
+vectre	Vectre	Vectre-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Vectre-GTAVI-AnExtendedLook.png
+chino	'65 Chino	Chino-GTAVI-Trailer1.png	https://gta.wiki/w/File:Chino-GTAVI-Trailer1.png
+deviant	'72 Deviant	Deviant-GTAVI-OfficialScreenshot-UltimateEdition-WymanCarCollection01.png	https://gta.wiki/w/File:Deviant-GTAVI-OfficialScreenshot-UltimateEdition-WymanCarCollection01.png
+dominator9	Dominator GT	DominatorGT-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:DominatorGT-GTAVI-AnExtendedLook.png
+gauntlet4	Gauntlet Hellfire	GauntletHellfire-GTAVI-OfficialScreenshot-ViceCity24.png	https://gta.wiki/w/File:GauntletHellfire-GTAVI-OfficialScreenshot-ViceCity24.png
+hermes	'50 Hermes	Hermes-GTAVI-OfficialScreenshot-OneEyedWillie03.png	https://gta.wiki/w/File:Hermes-GTAVI-OfficialScreenshot-OneEyedWillie03.png
+tulip2	'78 Tulip M-100	TulipM100-GTAVI-Trailer1.png	https://gta.wiki/w/File:TulipM100-GTAVI-Trailer1.png
+futo	'85 Futo	Futo-GTAVI-OfficialScreenshot-PortGellhorn06.png	https://gta.wiki/w/File:Futo-GTAVI-OfficialScreenshot-PortGellhorn06.png
+penumbraff	'97 Penumbra FF	PenumbraFF-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:PenumbraFF-GTAVI-AnExtendedLook.png
+sugoi	Sugoi	Sugoi-GTAVI-WebsiteBackground-Music01.png	https://gta.wiki/w/File:Sugoi-GTAVI-WebsiteBackground-Music01.png
+tailgater2	Tailgater S	TailgaterS-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:TailgaterS-GTAVI-AnExtendedLook.png
+impaler6	'80 Impaler	Impaler1980-GTAVI-OfficialScreenshot-ViceCity22.png	https://gta.wiki/w/File:Impaler1980-GTAVI-OfficialScreenshot-ViceCity22.png
+impaler5	'95 Impaler SZ	ImpalerSZ-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:ImpalerSZ-GTAVI-AnExtendedLook.png
+jugular	Jugular	Jugular-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Jugular-GTAVI-AnExtendedLook.png
+neon	Neon	Neon-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Neon-GTAVI-AnExtendedLook.png
+raiden	Raiden	Raiden-GTAVI-PreLoadTrailer.png	https://gta.wiki/w/File:Raiden-GTAVI-PreLoadTrailer.png
+windsor2	Windsor Drop	WindsorDrop-GTAVI-LaunchTrailer.png	https://gta.wiki/w/File:WindsorDrop-GTAVI-LaunchTrailer.png
+dorado	Dorado	Dorado-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Dorado-GTAVI-AnExtendedLook.png
+jubilee	Jubilee	Jubilee-GTAVI-Trailer1.png	https://gta.wiki/w/File:Jubilee-GTAVI-Trailer1.png
+landstalker2	Landstalker XL	LandstalkerXL-GTAVI-Trailer2.png	https://gta.wiki/w/File:LandstalkerXL-GTAVI-Trailer2.png
+mesa	Mesa	Mesa-GTAVI-OfficialScreenshot-LeonidaKeys01.png	https://gta.wiki/w/File:Mesa-GTAVI-OfficialScreenshot-LeonidaKeys01.png
+reblagts	Rebla GTS	ReblaGTS-GTAVI-WebsiteBackground-Music01.png	https://gta.wiki/w/File:ReblaGTS-GTAVI-WebsiteBackground-Music01.png
+toros	Toros	Toros-GTAVI-AnExtendedLook-1.png	https://gta.wiki/w/File:Toros-GTAVI-AnExtendedLook-1.png
+xls	Xls	XLS-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:XLS-GTAVI-AnExtendedLook.png
+outlaw	Outlaw	Outlaw-GTAVI-OfficialScreenshot-ViceCity09.png	https://gta.wiki/w/File:Outlaw-GTAVI-OfficialScreenshot-ViceCity09.png
+slamvan	'56 Slamvan	Slamvan-GTAVI-Trailer1.png	https://gta.wiki/w/File:Slamvan-GTAVI-Trailer1.png
+verus	Verus	Verus-GTAVI-WebsiteBackground-Music02.png	https://gta.wiki/w/File:Verus-GTAVI-WebsiteBackground-Music02.png
+vivanite	Vivanite	Vivanite-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Vivanite-GTAVI-AnExtendedLook.png
+airbus	Airport Bus	AirportBus-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:AirportBus-GTAVI-AnExtendedLook.png
+ripley	Ripley	Ripley-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Ripley-GTAVI-AnExtendedLook.png
+avarus	Avarus	Avarus-GTAVI-OfficialScreenshot-Ambrosia03.png	https://gta.wiki/w/File:Avarus-GTAVI-OfficialScreenshot-Ambrosia03.png
+double	Double-T	DoubleT-GTAVI-Trailer1.png	https://gta.wiki/w/File:DoubleT-GTAVI-Trailer1.png
+cliffhanger	'72 Cliffhanger	Cliffhanger-GTAVI-OfficialScreenshot-EdgeMagazine08.png	https://gta.wiki/w/File:Cliffhanger-GTAVI-OfficialScreenshot-EdgeMagazine08.png
+fcr	Fcr 1000	FCR1000-GTAVI-PreLoadTrailer.png	https://gta.wiki/w/File:FCR1000-GTAVI-PreLoadTrailer.png
+lectro	Lectro	Lectro-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Lectro-GTAVI-AnExtendedLook.png
+manchez	Manchez	Manchez-GTAVI-OfficialScreenshot-UltimateEdition-PTTStore.png	https://gta.wiki/w/File:Manchez-GTAVI-OfficialScreenshot-UltimateEdition-PTTStore.png
+nightblade2	Nightblade	Nightblade-GTAVI-PreLoadTrailer.png	https://gta.wiki/w/File:Nightblade-GTAVI-PreLoadTrailer.png
+sanchez	Sanchez	Sanchez-GTAVI-Trailer1.png	https://gta.wiki/w/File:Sanchez-GTAVI-Trailer1.png
+bmx	Bmx	BMX-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:BMX-GTAVI-AnExtendedLook.png
+cruiser	Cruiser	Cruiser-GTAVI-OfficialScreenshot-LeonidaKeys02.png	https://gta.wiki/w/File:Cruiser-GTAVI-OfficialScreenshot-LeonidaKeys02.png
+scorcher	Scorcher	Scorcher-GTAVI-OfficialScreenshot-ViceCity05.png	https://gta.wiki/w/File:Scorcher-GTAVI-OfficialScreenshot-ViceCity05.png
+dinghy	Como	Dinghy-GTAVI-LaunchTrailer.png	https://gta.wiki/w/File:Dinghy-GTAVI-LaunchTrailer.png
+marquis	Marquis	Marquis-GTAVI-OfficialScreenshot-ViceCity15.png	https://gta.wiki/w/File:Marquis-GTAVI-OfficialScreenshot-ViceCity15.png
+seashark	Seashark	Seashark-GTAVI-Trailer1.png	https://gta.wiki/w/File:Seashark-GTAVI-Trailer1.png
+squalo	Squalo	Squalo-GTAVI-OfficialScreenshot-UltimateEdition-Squalo01.png	https://gta.wiki/w/File:Squalo-GTAVI-OfficialScreenshot-UltimateEdition-Squalo01.png
+jet	020	Jet-GTAVI-Trailer2.png	https://gta.wiki/w/File:Jet-GTAVI-Trailer2.png
+dodo	Mammoth Dodo	Dodo-GTAVI-OfficialScreenshot-LeonidaKeys01.png	https://gta.wiki/w/File:Dodo-GTAVI-OfficialScreenshot-LeonidaKeys01.png
+duster	Duster	Duster-GTAVI-LaunchTrailer.png	https://gta.wiki/w/File:Duster-GTAVI-LaunchTrailer.png
+mallard	Mallard	Mallard-GTAVI-OfficialScreenshot-GameInformerExclusive01.png	https://gta.wiki/w/File:Mallard-GTAVI-OfficialScreenshot-GameInformerExclusive01.png
+mammatus	Mammatus	Mammatus-GTAVI-Artwork-LeonidaKeys.jpg	https://gta.wiki/w/File:Mammatus-GTAVI-Artwork-LeonidaKeys.jpg
+nimbus	Nimbus	Nimbus-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Nimbus-GTAVI-AnExtendedLook.png
+shamal	Shamal	Shamal-GTAVI-OfficialScreenshot-ViceCity01.png	https://gta.wiki/w/File:Shamal-GTAVI-OfficialScreenshot-ViceCity01.png
+buzzard	Buzzard	Buzzard-GTAVI-LaunchTrailer.png	https://gta.wiki/w/File:Buzzard-GTAVI-LaunchTrailer.png
+seasparrow	Sea Sparrow	SeaSparrow-GTAVI-CoverArt.png	https://gta.wiki/w/File:SeaSparrow-GTAVI-CoverArt.png
+supervolito	Supervolito	SuperVolito-GTAVI-OfficialScreenshot-ViceCity11.png	https://gta.wiki/w/File:SuperVolito-GTAVI-OfficialScreenshot-ViceCity11.png
+swift	Swift	Swift-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:Swift-GTAVI-AnExtendedLook.png
+valkyrie	Valkyrie	Valkyrie-GTAVI-OfficialScreenshot-ViceCity10.png	https://gta.wiki/w/File:Valkyrie-GTAVI-OfficialScreenshot-ViceCity10.png
+volatus	Volatus	Volatus-GTAVI-Artwork-JasonAndLuciaRooftop.jpg	https://gta.wiki/w/File:Volatus-GTAVI-Artwork-JasonAndLuciaRooftop.jpg
+tankercar	Tankercar	TankerCar-GTAVI-OfficialScreenshot-MountKalagaNationalPark06.png	https://gta.wiki/w/File:TankerCar-GTAVI-OfficialScreenshot-MountKalagaNationalPark06.png
+cometretro	'88 Comet	CometRetroCustom-GTAVI-Trailer1.png	https://gta.wiki/w/File:CometRetroCustom-GTAVI-Trailer1.png
+baller8	Gallivanter Baller St-D	BallerSTD-GTAVI-AnExtendedLook.png	https://gta.wiki/w/File:BallerSTD-GTAVI-AnExtendedLook.png
+ganado	'70 Vapid Ganado	OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidGanadoRetroBuild01.jpg	https://gta.wiki/w/File:OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidGanadoRetroBuild01.jpg
+stanier55	'55 Stanier	OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-VapidStanier01.jpg	https://gta.wiki/w/File:OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-VapidStanier01.jpg
+flatdeck	Flatdeck	Flatdeck-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Flatdeck-GTAVI-FrontQuarter.png
+dibnah	Dibnah	Dibnah-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Dibnah-GTAVI-FrontQuarter.png
+seaenchantress	Sea Enchantress	SeaEnchantress-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:SeaEnchantress-GTAVI-FrontQuarter.png
+nepa	Nepa	Nepa-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Nepa-GTAVI-FrontQuarter.png
+seacab	Seacab	Seacab-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Seacab-GTAVI-FrontQuarter.png
+torlan	Torlan	Torlan-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Torlan-GTAVI-FrontQuarter.png
+azure	Azure	Azure-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Azure-GTAVI-FrontQuarter.png
+tao	Tao	Tao-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Tao-GTAVI-FrontQuarter.png
+cargobob	Cargobob	Cargobob-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Cargobob-GTAVI-FrontQuarter.png
+crawler	'82 Crawler	Crawler1982-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Crawler1982-GTAVI-FrontQuarter.png
+kayak	Crest Kayak	Kayak-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Kayak-GTAVI-FrontQuarter.png
+zion2	Apoc	APOC-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:APOC-GTAVI-FrontQuarter.png
+skivvy	L20s	L20S-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:L20S-GTAVI-FrontQuarter.png
+towtruck	'80 Yankee	Yankee1980-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:Yankee1980-GTAVI-FrontQuarter.png
+ambulance2	Ambulance	Ambulance2-GTAVI-FrontQuarter-VDFR.jpg	https://gta.wiki/w/File:Ambulance2-GTAVI-FrontQuarter-VDFR.jpg
+brigade	Brigade	Brigade-GTAVI-front.jpg	https://gta.wiki/w/File:Brigade-GTAVI-front.jpg
+
+The pictures below do not come from the GTA Wiki. They were taken from the vehicle list of the XenoKing save editor
+site (https://www.xenoverse2saveeditor.fun), which names each file after the model hash. That site states no licence
+for them, so they are for personal use: check with its owner before passing them on. They also show Grand Theft Auto VI,
+(c) Rockstar Games.
+
+model	vehicle	source
+carbonrs	Carbon RS	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/922ce3fd-31fd-487e-9ad8-2fee683cd65e/00abb0c0.jpg
+declasse500	'55 Bobcat 500	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/f2bc1d85-ac1c-40d4-9c22-c2bde9a884b3/0443b4f4.jpg
+duster2	300-H	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/398dc6a7-d0f5-4d16-874e-ede1ecb908a4/05071b2d.jpg
+wymankitcar	Kit Car	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/2cd9aeaf-049c-4e00-ba51-57cb418cf7e8/070da056.jpg
+bandito	'77 Bandito	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/4114e1d7-6856-4595-8cf4-9ff711492533/0b6cd7a4.jpg
+digger	Digger	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/61f33641-c103-4c86-a488-1536ee6cb32c/0bee388d.jpg
+cheetah2	'95 Cheetah	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/cb446563-0e9f-4457-9303-3884c9d6caed/0d4e5f4d.jpg
+swamp	Swamp	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/4420e8cc-7124-4250-92af-b63c35a1c17f/12516aec.jpg
+polmav	Police Maverick	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/08e84d08-9d4c-488f-80c5-9a421551b397/1517d4d9.jpg
+crusher	Crusher	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a0542e47-d1be-47df-8f5f-06d21698a593/20898aff.jpg
+apc	Apc	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/16f54218-6040-468f-9735-0bfa0f4004be/2189d250.jpg
+pontoon	Pontoon	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/6f716ce1-9ba7-402c-8bf3-eb544b1f7e00/220b7718.jpg
+fortune	Fortune	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/7a491aa4-0f23-4c2c-b8bf-062c0f2d8c04/255fc509.jpg
+lasso	CALDER YAKURUNA (one of these two vehicle models)	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/964d5926-b04d-48e2-abfe-78fd2f53aef7/2a083060.jpg
+rhino	Rhino Tank	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/081e90c6-0c2f-4815-a0d8-bef9eff6a779/2ea68690.jpg
+airgator	Airgator Airboat 09	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/130c489d-a21e-4b63-a5cf-549f428df15b/32e37f93.jpg
+arcturus	'93 Arcturus	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/0e2f69d4-359a-4a48-b0da-ae8064dba494/32f45821.jpg
+schutzen	Schutzen	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/f0361c9b-c92b-4b75-a8a3-bc6510ae3ee4/34cfa6fa.jpg
+furrowtc2350	Furrowtc2350	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/04aa0edc-9a14-409f-be8e-20bcb455dd53/375e35b9.jpg
+blade500	500	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/f14dfdfd-ed7b-4ac1-95f6-c9e43b8dec17/3c7261b2.jpg
+youga2	'74 Youga	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/c2876ce8-06bf-4711-b585-10e5a48ecd26/3d29cd2b.jpg
+bfinjection4	'73 Injection	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/c2fb801c-287b-4920-ad52-7e96f82bd02c/44546439.jpg
+riataclassic	'70 Riata	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/90d9066a-a708-44a5-ad69-c6975a66aa9e/457926d1.jpg
+ridgway	Ridgway	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/72d50c0e-3365-4c52-b920-ab8dfce8e8f3/45990315.jpg
+hemming	Hemming	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a3513b50-1d3d-4731-a8d0-e858bbfe4e69/4912da6a.jpg
+marshall	Marshall	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/3484d67d-7ee6-4e83-922a-7e956adaf8fd/49863e9c.jpg
+emerus	Emerus	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/4dcbd0f1-8374-4bb5-bf45-cf70372ab850/4ee74355.jpg
+transgressor	Transgressor	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/c849584e-ee56-4c22-aeae-3809c827883d/59b35f0c.jpg
+telehandler	TH42 Telehandler	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/ddecfeaf-fc9e-4ae7-9b26-9b10e28e5036/5dbbf4ba.jpg
+spritz	Spritz	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/82dbea4e-bc6c-4f53-9592-095e8bc1c7b9/5f1cde43.jpg
+parkland	'71 Parkland	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/99d81d52-46e2-4a31-b653-4d3f46958dfd/615872f5.jpg
+enduro	'72 Enduro	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/8f2866e1-5cc9-4020-bdc6-d2d8f388efc4/6882fa73.jpg
+cretacean	Cretacean	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/ec45aea8-cc55-4c5b-95df-1bcb4e1611cf/68874308.jpg
+calder	Calder	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/22353d9a-a0f8-4abc-b1ce-815b27f026b4/6c2bb75f.jpg
+yosemite	'67 Yosemite	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/d1bd3b1e-3e6e-44ca-a5cc-6b8f18136d69/6f946279.jpg
+bulldozer	Bulldozer	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/9c65d710-cb07-4d83-ae1f-4813d20c91b3/7074f39d.jpg
+willard	Willard	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/424b619e-2223-4cfb-9d62-53d73188d8d1/737daec2.jpg
+taco	Taco Van	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/9f90d4a5-c78f-4221-bb82-66f3a38ae02c/744ca80d.jpg
+golfcarthotrod	'32 Golfer	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/65fc3899-5688-4ea5-a131-4669860c0d55/77f52591.jpg
+vitello	Vitello	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/34175c8d-e063-4735-bcaf-3d452f81ca4f/78529595.jpg
+esskey	Esskey	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/27a5bd2f-1c20-4a53-9fc6-a7a39b1f95c0/794cb30c.jpg
+speeder700gt	700 Gt	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/7289f5d0-df69-4d82-8dc3-b555c88faf15/7c0d5fbd.jpg
+dump	Dump	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a4527d1a-4366-44f3-8f89-6979d1f6f7af/810369e2.jpg
+manana	'77 Manana	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/8a634bab-39b7-44ec-a97e-de12b0aa4a37/81634188.jpg
+gauntlet5	'69 Gauntlet Custom	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/01f0acf6-7744-45a8-9206-9f1880408ca0/817afaad.jpg
+216cstreamer	216cstreamer	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/6a6e6af4-2a8e-4f26-940b-bf174b84c777/8316534f.jpg
+lurepredator	Lurepredator	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/8af365f0-4099-4d65-8210-b52e89bcbbe7/8332a49a.jpg
+tractor2	'99 Fieldmaster	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a7dbf085-4055-4cee-963f-3401e7cf200d/843b73de.jpg
+jet2	Bottcher 015a	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/9731a423-d701-44af-937e-e2d30d067820/8e6971d3.jpg
+coquette4	Coquette D10	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a8a394bc-e595-4d28-ac69-c07f87a525a0/98f65a5e.jpg
+riata	Riata	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/81ac20be-f3d8-4403-a8bf-63d3e396a23e/a4a4e453.jpg
+stallion	'68 Stallion	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/9553f86f-023a-46c0-8882-d8533284f2b5/a6a7128a.jpg
+nimbe	Nimbe	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/45c86eff-e8dd-4912-b17e-11d5ed71cc85/a91f52d1.jpg
+mobilityscooter	Mobilityscooter	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/7e549aea-ff14-4ea6-b663-35d1179440fb/a9cd7aa5.jpg
+crake	Crake	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/f4fab330-7f5a-428c-b3fe-36c63e996ec6/aae49679.jpg
+infernus2	'96 Infernus	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/e7a5dbfb-aadc-45fe-bee0-af0a3c448bba/ac33179c.jpg
+aphid	Aphid	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/70519779-0f02-466f-a2aa-e1959c50480a/afca1a4f.jpg
+riot	Police Riot	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/ec62076e-ea4f-456a-9d93-9869259309e5/b822a1aa.jpg
+buccaneer	'65 Buccaneer	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/7192f38a-3b38-415d-a56f-07548e2a4f32/d756460c.jpg
+patriot3	'92 Patriot	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/4b9ec41b-187c-4f64-bdb3-ed9274dddb6b/d80f4a44.jpg
+woodland	'85 Woodland	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/64a0d2d5-9569-4f23-a7ac-54fecfe55e5a/dcbe2e3f.jpg
+zombieb	Zombie Bobber	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/1c6969b2-37a4-4ac8-a88f-6c2c48e1d58b/de05fb87.jpg
+caddy2	'82 Caddy	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/03060ee7-1a2d-4657-a251-a2635f74460d/dff0594c.jpg
+sedna	Sedna	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/2023d9a3-fc8c-4354-b84b-e19a08cf9091/e36b87a2.jpg
+paragon	Paragon	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/3d696323-af1a-46fe-86bb-87103f112486/e550775b.jpg
+blazer4	Street Blazer	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/3f7d5110-198d-4d70-97d5-a70271c5681f/e5ba6858.jpg
+kamacho	Kamacho	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/e3d3b928-cc39-48aa-a412-17aac93691ee/f8c2e0e7.jpg
+devanity	'59 Devanity	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/57ead1a5-ebdc-45ec-aeb1-f2d9c3b37a85/fa9d4065.jpg
+sentinelclassic2	'85 Sentinel	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a1047d72-9e5a-4c4e-a51e-8451b049e1fc/fc878c91.jpg
+vamos	'74 Vamos	https://www.xenoverse2saveeditor.fun/__l5e/assets-v1/bb67ff7e-00d1-4ea3-9ae3-6aa632faf509/fd128dfd.jpg
+
+The pictures below are the game's own menu thumbnails as published by SixStarMods (https://sixstarmods.com/wiki/vehicles/).
+No licence is stated for them: personal use. (c) Rockstar Games.
+
+model	vehicle	source
+bombora	Bombora S23 CCS	https://img.sixstarmods.com/vehicles/bombora.webp?v=2ddff0e8 (512x256)
+bison4	'95 Bravado Bison	https://img.sixstarmods.com/vehicles/bison4.webp?v=9eca7088 (512x256)
+
+Police builds, from the GTA Wiki (https://gta.wiki), CC BY-NC-SA 3.0:
+model	vehicle	file on GTA Wiki	page
+stanierg2_police	Vapid Stanier G2 (police)	PoliceStanierG2-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PoliceStanierG2-GTAVI-FrontQuarter.png
+buffalo6_police	'19 Bravado Buffalo (police)	PoliceBuffalo2019-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PoliceBuffalo2019-GTAVI-FrontQuarter.png
+bison1800_police	Bravado Bison 1800 (police)	PoliceBison1800-GTAVI-FrontQuarter-KCSO.png	https://gta.wiki/w/File:PoliceBison1800-GTAVI-FrontQuarter-KCSO.png
+bison900_police	'95 Bravado Bison 900 (police)	PoliceBison900-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PoliceBison900-GTAVI-FrontQuarter.png
+blast_police	Mer-Can Blast (police)	PoliceBlast-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PoliceBlast-GTAVI-FrontQuarter.png
+lowline_police	Vapid Lowline (police)	PoliceLowline-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PoliceLowline-GTAVI-FrontQuarter.png
+montagne_police	Vapid Montagne (police)	PoliceMontagne-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PoliceMontagne-GTAVI-FrontQuarter.png
+lurepredator_police	Lurepredator (police)	PoliceL35P-GTAVI-FrontQuarter.png	https://gta.wiki/w/File:PoliceL35P-GTAVI-FrontQuarter.png
+tempesta_police	Pegassi Tempesta (police)	PoliceTempesta-GTAVI-Marketing-WestCoastCustoms-FrontQuarter.png	https://gta.wiki/w/File:PoliceTempesta-GTAVI-Marketing-WestCoastCustoms-FrontQuarter.png
+buffalo_police	'07 Bravado Buffalo (police)	PoliceBuffalo-GTAVI-VBPD.jpg	https://gta.wiki/w/File:PoliceBuffalo-GTAVI-VBPD.jpg
+gauntlet4_police	Bravado Gauntlet Hellfire (police)	PoliceGauntlet-GTAVI-VBPD.jpg	https://gta.wiki/w/File:PoliceGauntlet-GTAVI-VBPD.jpg
+
+Console picture in the Get started guide: PlayStation 5 Pro product photo, (c) Sony Interactive Entertainment. Cropped and resized.

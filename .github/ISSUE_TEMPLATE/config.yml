@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/NeonTideVI/neon-tide/discussions
+    about: Ask a question or share an idea in Discussions instead of opening an issue.
+  - name: A problem that could harm players (security)
+    url: https://github.com/NeonTideVI/neon-tide/security/advisories/new
+    about: Report it privately, not as a public issue.

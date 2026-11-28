@@ -1,0 +1,8 @@
+# Text files keep LF in the repository; pictures and the icon are never touched.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.rgba binary

@@ -1,0 +1,49 @@
+# Runs on every pull request and on every change to main. A pull request can only be merged when
+# this passes (a branch rule on GitHub requires it).
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only: the checks cannot change the repository, publish anything or read secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No saves, programs or personal paths
+        shell: pwsh
+        run: ./.github/scripts/check-files.ps1
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Formatting
+        working-directory: neon-save-editor
+        run: cargo fmt --check
+
+      - name: Lints
+        working-directory: neon-save-editor
+        run: cargo clippy --release --locked -- -D warnings
+
+      - name: Tests
+        working-directory: neon-save-editor
+        run: cargo test --release --locked
+
+      - name: Build
+        working-directory: neon-save-editor
+        run: cargo build --release --locked

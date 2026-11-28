@@ -1,0 +1,25 @@
+name: Feature idea
+description: Something new the tool could do. Discussed and agreed here before anyone writes code for it.
+labels: [idea, needs-triage]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like the tool to do
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it helps players
+  - type: textarea
+    id: known
+    attributes:
+      label: What is known about how the game stores it
+      description: Optional. Save keys, hashes, notes, or "unknown".
+  - type: checkboxes
+    id: work
+    attributes:
+      label: Help
+      options:
+        - label: I would like to build this myself, once it is agreed.

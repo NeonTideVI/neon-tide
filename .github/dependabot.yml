@@ -1,0 +1,19 @@
+# Monthly, grouped update proposals for the libraries and the automatic checks. Every proposal is a
+# normal pull request: it runs the checks and waits for a maintainer's review like any other.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /neon-save-editor
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      libraries:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

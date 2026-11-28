@@ -1,0 +1,22 @@
+# Who must approve a change, by path. The last matching line wins. See GOVERNANCE.md for the teams.
+
+# Everything: a reviewer or a maintainer.
+*                                       @NeonTideVI/reviewers @NeonTideVI/maintainers
+
+# Code that writes a save or replaces the program: a maintainer. A mistake here can break players'
+# saves or ship something harmful through the updater.
+/neon-save-editor/src/save.rs           @NeonTideVI/maintainers
+/neon-save-editor/src/saved_build.rs    @NeonTideVI/maintainers
+/neon-save-editor/src/codec.rs          @NeonTideVI/maintainers
+/neon-save-editor/src/update.rs         @NeonTideVI/maintainers
+/neon-save-editor/build.rs              @NeonTideVI/maintainers
+/neon-save-editor/Cargo.toml            @NeonTideVI/maintainers
+/neon-save-editor/Cargo.lock            @NeonTideVI/maintainers
+
+# Releases and the rules themselves.
+/packaging/                             @NeonTideVI/maintainers
+/.github/                               @NeonTideVI/maintainers
+/.gitignore                             @NeonTideVI/maintainers
+/LICENSE                                @NeonTideVI/maintainers
+/GOVERNANCE.md                          @NeonTideVI/maintainers
+/MAINTAINING.md                         @NeonTideVI/maintainers

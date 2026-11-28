@@ -1,0 +1,42 @@
+name: Something went wrong
+description: The tool or a saved file did not do what it should.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach save files here.** Issues are public, and a save contains your PlayStation account ID.
+        If a maintainer needs your save, they will ask you to send it privately.
+  - type: input
+    id: version
+    attributes:
+      label: Neon Tide version
+      description: Shown in About on the start screen.
+      placeholder: "0.5.14"
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game version
+      placeholder: "1.02"
+  - type: textarea
+    id: changed
+    attributes:
+      label: What you changed in Neon Tide
+      description: Which screen, which options, which vehicles.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: In the tool, and in the game after loading the save. Include any message the tool showed, word for word.
+    validations:
+      required: true
+  - type: checkboxes
+    id: backup
+    attributes:
+      label: Backup
+      options:
+        - label: I still have the original save (Neon Tide keeps a backup in "NeonTide files\backups").

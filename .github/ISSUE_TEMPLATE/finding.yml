@@ -1,0 +1,40 @@
+name: A finding about the game's saves
+description: Something you saw in the game or in a save that the tool could use (a vehicle, a part, a department, a value).
+labels: [finding, needs-evidence]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Findings become code only after they are confirmed with a save. **Do not attach the save here** (issues are public and
+        a save contains your account ID): describe it, and a maintainer will ask you for it privately.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of finding
+      options:
+        - Police or service vehicle (driven off in one, then saved)
+        - Vehicle part, paint job or livery
+        - Special vehicle version
+        - Money, stats or other save values
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did in the game
+      description: Step by step, with the vehicle's name, the department or place, and what it looked like.
+    validations:
+      required: true
+  - type: textarea
+    id: saves
+    attributes:
+      label: Saves you have
+      description: For example "one save right after driving off in it". Before-and-after pairs are the most useful.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where the information comes from, if not from your own game
+      description: A link, and its licence or terms. Sources that forbid copying or automated use cannot be used.

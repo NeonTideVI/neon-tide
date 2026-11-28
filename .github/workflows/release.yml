@@ -1,0 +1,69 @@
+# Builds a release when a maintainer pushes a version tag (v1.2.3) on main.
+#
+# The result is a DRAFT release with the zip, latest.txt and the SHA-256 attached. Nothing reaches
+# players until a maintainer has checked the draft and pressed "Publish release": the in-app updater
+# only sees published releases. See MAINTAINING.md, "Making a release".
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+# Only this workflow may write, and only releases (contents: write is what creating one needs).
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build the release
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The tag must match the version, and be on main
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path neon-save-editor/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match version $version in Cargo.toml" }
+          git merge-base --is-ancestor "${{ github.sha }}" origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'The tagged commit is not on main' }
+
+      - name: No saves, programs or personal paths
+        shell: pwsh
+        run: ./.github/scripts/check-files.ps1
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Tests
+        working-directory: neon-save-editor
+        run: cargo test --release --locked
+
+      - name: Build
+        working-directory: neon-save-editor
+        shell: pwsh
+        # A standalone exe (no Visual C++ runtime needed), with the build machine's paths left out.
+        run: |
+          $env:RUSTFLAGS = "-C target-feature=+crt-static --remap-path-prefix=$env:GITHUB_WORKSPACE=/build --remap-path-prefix=$env:USERPROFILE=/home"
+          cargo build --release --locked
+
+      - name: Package
+        id: package
+        shell: pwsh
+        run: ./packaging/package.ps1 -Exe neon-save-editor/target/release/neon-save-editor.exe
+
+      - name: Create the draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.package.outputs.version }}"
+          gh release create "${{ github.ref_name }}" --draft --verify-tag --title "Neon Tide $v" --notes-file dist/notes.md `
+            "dist/NeonTide-$v.zip" dist/latest.txt dist/NeonTide.exe.sha256

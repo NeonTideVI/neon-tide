@@ -1,0 +1,4 @@
+# One formatting style for everybody: `cargo fmt` before a pull request, checked automatically.
+# Long lines are this project's habit, so the width is generous.
+max_width = 180
+use_small_heuristics = "Max"

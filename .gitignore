@@ -1,0 +1,51 @@
+# This folder also holds saves, backups, releases, the website, research notes and maintainer
+# tools. None of that belongs in the repository, so everything is left out unless it is listed
+# here on purpose. To publish a new top-level file or folder, add a "!" line for it in a pull
+# request, where it gets reviewed.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/LICENSE
+!/README.md
+!/CONTRIBUTING.md
+!/CODE_OF_CONDUCT.md
+!/GOVERNANCE.md
+!/SECURITY.md
+!/CREDITS.md
+!/CHANGELOG.md
+!/MAINTAINING.md
+!/packaging/
+!/assets/
+!/community/
+/community/*
+!/community/neon-tide-icon-512.png
+!/neon-save-editor/
+!/vehicle-dump.cjs
+
+# Build output, local build settings (they hold this computer's paths) and shelved local code.
+/neon-save-editor/target/
+/neon-save-editor/.cargo/
+/neon-save-editor/shelved/
+# Optional map data from another project, under its own terms: kept local, never built in.
+/assets/map_regions.txt
+
+# Saves and anything taken out of a save or a console, wherever it turns up.
+*.jsav
+*.bak
+*.bak[0-9]*
+*.sav
+*.nsav
+*.sfo
+SARC[0-9]*
+SAVEDATA*
+sdimg_*
+keystone
+chives.*
+memory.dat*
+
+# Binaries and archives: releases are published as GitHub releases, not committed.
+*.exe
+*.zip
+*.dll
+*.pdb

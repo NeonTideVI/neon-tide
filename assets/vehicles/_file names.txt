@@ -1,0 +1,336 @@
+Vehicle pictures for the Garage screen
+=======================================
+
+Put one picture per vehicle model in this folder, named after the model id below,
+as .png or .jpg. Example: ganado.png for the '70 Vapid Ganado.
+Pictures are fitted inside the frame, so any size works; around 800 pixels wide is plenty.
+
+Vehicle                                            File name
+---------------------------------------------------------------------------
+020                                                jet.png
+216cstreamer                                       216cstreamer.png
+300-H                                              duster2.png
+500                                                blade500.png
+700 Gt                                             speeder700gt.png
+8F Drafter                                         drafter.png
+Aerobike                                           tribike.png
+Airgator Airboat 09                                airgator.png
+Airmule                                            airmule.png
+Airport Bus                                        airbus.png
+Airtug                                             airtug.png
+Akane                                              akane.png
+Aleutian                                           aleutian.png
+Allander                                           allander.png
+Alvino V1                                          alvinov1.png
+Ambulance                                          ambulance.png
+Ambulance                                          ambulance2.png
+Animus                                             animus.png
+Apc                                                apc.png
+Aphid                                              aphid.png
+Apoc                                               zion2.png
+'93 Arcturus                                       arcturus.png
+Asterope GZ                                        asterope2.png
+Astron                                             astron.png
+Avarus                                             avarus.png
+Azure                                              azure.png
+Baletrailer                                        baletrailer.png
+Baller                                             baller2.png
+'77 Bandito                                        bandito.png
+Banshee                                            banshee.png
+'97 Benson                                         benson.png
+Biff                                               biff.png
+'95 Bison                                          bison4.png
+Bison                                              bison.png
+Bison 1800                                         bison1800.png
+Bison 3800                                         bison3800.png
+'95 Bison 900                                      bison900.png
+Blast                                              blast.png
+'85 Blista                                         blista2.png
+Bmx                                                bmx.png
+'55 Bobcat 500                                     declasse500.png
+'84 Bobcat XL                                      bobcatxl.png
+Bogan                                              bogan.png
+Bombora S23 Ccs                                    bombora.png
+Bottcher 015a                                      jet2.png
+Boxville                                           boxville.png
+Brigade                                            brigade.png
+'65 Buccaneer                                      buccaneer.png
+Buckingham Maverick                                maverick.png
+'19 Buffalo                                        buffalo6.png
+'07 Buffalo                                        buffalo.png
+Bulldozer                                          bulldozer.png
+'98 Burrito                                        burrito.png
+Bus                                                bus2.png
+Bus2_dmg                                           bus2_dmg.png
+Bus2_frag                                          bus2_frag.png
+Buzzard                                            buzzard.png
+Caddy                                              caddy.png
+'82 Caddy                                          caddy2.png
+Calder                                             calder.png
+CALDER YAKURUNA (one of these two vehicle models)  lasso.png
+CALDER YAKURUNA (one of these two vehicle models)  yakuruna.png
+Caracara 4x4                                       caracara4x4.png
+Carbon RS                                          carbonrs.png
+Carbonizzare                                       carbonizzare.png
+Cargobob                                           cargobob.png
+Cavalcade XL                                       cavalcade3.png
+'95 Cheetah                                        cheetah2.png
+'65 Chino                                          chino.png
+Clarion                                            clarion.png
+'72 Cliffhanger                                    cliffhanger.png
+'88 Comet                                          cometretro.png
+Comet S2                                           comet7.png
+Como                                               dinghy.png
+Contender                                          contender.png
+Coquette                                           coquette.png
+'64 Coquette                                       coquette2.png
+Coquette D10                                       coquette4.png
+Cr5013                                             crane.png
+Crake                                              crake.png
+'82 Crawler                                        crawler.png
+Crest Kayak                                        kayak.png
+Cretacean                                          cretacean.png
+Cruiser                                            cruiser.png
+Crusher                                            crusher.png
+Cypher                                             cypher.png
+D7700                                              tiptruck.png
+Dashound                                           coach.png
+'59 Devanity                                       devanity.png
+'72 Deviant                                        deviant.png
+Dibnah                                             dibnah.png
+Digger                                             digger.png
+Dinka Chavos Xs                                    chavosxs.png
+Dominator                                          dominator.png
+'65 Dominator                                      dominatorclassic.png
+Dominator ASP                                      dominator7.png
+'67 Dominator Buggy                                dominatorbuggy.png
+Dominator GT                                       dominator9.png
+Dorado                                             dorado.png
+Double-T                                           double.png
+Dubsta                                             dubsta.png
+Dump                                               dump.png
+Duster                                             duster.png
+Dzy 200                                            dzy200.png
+Dzy 80                                             dzy80.png
+'90 Elegy                                          elegy.png
+Emerus                                             emerus.png
+'85 Emperor                                        emperor.png
+'72 Enduro                                         enduro.png
+Erode                                              erode.png
+Esskey                                             esskey.png
+Fan-E                                              eboost.png
+Fcr 1000                                           fcr.png
+'98 Feroci                                         feroci.png
+'99 Fieldmaster                                    tractor2.png
+Flatdeck                                           flatdeck.png
+Fortune                                            fortune.png
+Fr36                                               fr36.png
+Freight                                            freight.png
+Freightcar                                         freightcar.png
+Freightgrain                                       freightgrain.png
+Freighttrailer                                     freighttrailer.png
+Furia                                              furia.png
+Furrowtc2350                                       furrowtc2350.png
+'85 Futo                                           futo.png
+Gallivanter Baller St-D                            baller8.png
+Garda                                              coastguard.png
+'69 Gauntlet Custom                                gauntlet5.png
+Gauntlet Hellfire                                  gauntlet4.png
+'32 Golfer                                         golfcarthotrod.png
+Graintrailer                                       graintrailer.png
+Granger                                            granger.png
+Granger 3600LX                                     granger3600lx.png
+Gresley XT                                         gresleyxt.png
+Greta                                              greta.png
+'92 Grouse                                         grouse.png
+Growler                                            growler.png
+Guardian TX2                                       guardiantx2.png
+Hauler                                             hauler.png
+'95 Hellion                                        hellion.png
+Hemming                                            hemming.png
+'50 Hermes                                         hermes.png
+'32 Hustler                                        hustler.png
+'20 Impaler                                        meritlx.png
+'80 Impaler                                        impaler6.png
+'95 Impaler SZ                                     impaler5.png
+'96 Infernus                                       infernus2.png
+Inflatableflamingo                                 inflatableflamingo.png
+Inflatabletowring                                  inflatabletowring.png
+'73 Injection                                      bfinjection4.png
+Intruder                                           intruder.png
+Iota                                               iota.png
+Itali RSX                                          italirsx.png
+'78 Journey                                        journey.png
+Jubilee                                            jubilee.png
+Jugular                                            jugular.png
+Kamacho                                            kamacho.png
+Kit Car                                            wymankitcar.png
+L20s                                               skivvy.png
+Landstalker XL                                     landstalker2.png
+Lectro                                             lectro.png
+Lifta                                              forklift.png
+Lombike                                            lombike.png
+Lowline                                            lowline.png
+Lurepredator                                       lurepredator.png
+Mallard                                            mallard.png
+'64 Mamba GT                                       mambagt.png
+Mammatus                                           mammatus.png
+Mammoth Dodo                                       dodo.png
+'77 Manana                                         manana.png
+Manchez                                            manchez.png
+Marquis                                            marquis.png
+Marshall                                           marshall.png
+Mb2-10                                             mb210.png
+Mesa                                               mesa.png
+Metromule                                          metromule.png
+Metrotrain2                                        metrotrain2.png
+Mobilityscooter                                    mobilityscooter.png
+Montagne                                           montagne.png
+Montagne Pickup                                    montagnepu.png
+Montagne XL                                        montagnexl.png
+'83 Moocher                                        moocher.png
+Muckspreader                                       muckspreader.png
+Mule                                               mule.png
+Neon                                               neon.png
+Nepa                                               nepa.png
+Nightblade                                         nightblade2.png
+Nimbe                                              nimbe.png
+Nimbus                                             nimbus.png
+Outlaw                                             outlaw.png
+P-996 Lazer                                        lazer.png
+Packer                                             packer.png
+Paragon                                            paragon.png
+'71 Parkland                                       parkland.png
+'92 Patriot                                        patriot3.png
+Penumbra                                           penumbra.png
+'97 Penumbra FF                                    penumbraff.png
+'81 Phantom Custom                                 phantom3.png
+'77 Phoenix                                        phoenix.png
+'72 Picador                                        picador.png
+Pmp 700                                            pmp700.png
+Police Maverick                                    polmav.png
+Police Riot                                        riot.png
+Pontoon                                            pontoon.png
+Primo                                              primo.png
+Pulsebike                                          pulsebike.png
+Pumper                                             firetruk2.png
+Quadtrailer                                        quadtrailer.png
+Ragno                                              ragno.png
+Raiden                                             raiden.png
+'86 Rancher                                        rancher.png
+'84 Rebel                                          rebel.png
+Rebla GTS                                          reblagts.png
+Reclaimer                                          reclaimer.png
+'70 Reclaimer                                      reclaimerclassic.png
+Rentalbus                                          rentalbus.png
+Rhino Tank                                         rhino.png
+'70 Riata                                          riataclassic.png
+Riata                                              riata.png
+Ridgway                                            ridgway.png
+Ripley                                             ripley.png
+Rubble                                             rubble.png
+Rugger Rhode                                       rhode.png
+'82 Ruiner                                         ruiner.png
+Rumpo                                              rumpo.png
+Sanchez                                            sanchez.png
+Sandking XL                                        sandking_4dr.png
+Sandking XT                                        sandkingxt.png
+Schafter S                                         schafters.png
+Schafter V12                                       schafter3.png
+Schutzen                                           schutzen.png
+Scorcher                                           scorcher.png
+Sea Enchantress                                    seaenchantress.png
+Sea Sparrow                                        seasparrow.png
+Seacab                                             seacab.png
+Seashark                                           seashark.png
+Sedna                                              sedna.png
+'85 Sentinel                                       sentinelclassic2.png
+Sfb 1000                                           sfb1000.png
+Shamal                                             shamal.png
+Shasa                                              shasa.png
+Shifter                                            shifter.png
+Shuttle                                            shuttle.png
+'56 Slamvan                                        slamvan.png
+Sojourn                                            minivan.png
+Sovereign 107                                      sovereign107.png
+Speedo                                             speedo.png
+Sprayer                                            sprayer.png
+Spreader                                           spreader.png
+Spritz                                             spritz.png
+Squalo                                             squalo.png
+'68 Stallion                                       stallion.png
+'55 Stanier                                        stanier55.png
+'98 Stanier                                        stanier.png
+Stanier G2                                         stanierg2.png
+'99 Stockade                                       stockade.png
+Street Blazer                                      blazer4.png
+Sugoi                                              sugoi.png
+Sultan                                             sultan.png
+'61 Sungrazer                                      sungrazer.png
+Supervolito                                        supervolito.png
+Swamp                                              swamp.png
+Swift                                              swift.png
+Taco Van                                           taco.png
+Tailgater S                                        tailgater2.png
+Tankercar                                          tankercar.png
+Tao                                                tao.png
+Tempesta                                           tempesta.png
+TH42 Telehandler                                   telehandler.png
+Thrax                                              thrax.png
+Torlan                                             torlan.png
+Toros                                              toros.png
+Traileradvert                                      traileradvert.png
+Trailerbaggage1                                    trailerbaggage1.png
+Trailerbaggage2                                    trailerbaggage2.png
+Trailerboats1                                      trailerboats1.png
+Trailerboats2                                      trailerboats2.png
+Trailerboats3                                      trailerboats3.png
+Trailerboats4                                      trailerboats4.png
+Trailerboats5                                      trailerboats5.png
+Trailerbox                                         trailerbox.png
+Trailercar                                         trailercar.png
+Trailerfood                                        trailerfood.png
+Trailerfuel                                        trailerfuel.png
+Trailergenerator                                   trailergenerator.png
+Trailergooseneck                                   trailergooseneck.png
+Trailerjetfuel                                     trailerjetfuel.png
+Trailerlivestock                                   trailerlivestock.png
+Trailermotorbike                                   trailermotorbike.png
+Trailers                                           trailers.png
+Trailersmall                                       trailersmall.png
+Trailersmoker                                      trailersmoker.png
+Trailertip                                         trailertip.png
+Traileruld1                                        traileruld1.png
+Traileruld2                                        traileruld2.png
+Trailerwyman                                       trailerwyman.png
+Train                                              train.png
+Traincar2                                          traincar2.png
+Transgressor                                       transgressor.png
+'95 Trotter                                        trotter.png
+'72 Tulip                                          tulip.png
+'78 Tulip M-100                                    tulip2.png
+V-Str                                              vstr.png
+Valkyrie                                           valkyrie.png
+'74 Vamos                                          vamos.png
+'70 Vapid Ganado                                   ganado.png
+Vectre                                             vectre.png
+Verus                                              verus.png
+Vigero ZX Convertible                              vigero3.png
+Vitello                                            vitello.png
+Vivanite                                           vivanite.png
+Volatus                                            volatus.png
+Voyager                                            voyager.png
+'81 Walton                                         walton.png
+Wastelander                                        wastelander.png
+Wheelchair                                         wheelchair.png
+Willard                                            willard.png
+Windsor Drop                                       windsor2.png
+'85 Woodland                                       woodland.png
+Xls                                                xls.png
+'80 Yankee                                         towtruck.png
+'67 Yosemite                                       yosemite.png
+Yosemite 1500                                      yosemite1500.png
+'74 Youga                                          youga2.png
+'79 Youga XL                                       yougaxl.png
+Zombie Bobber                                      zombieb.png
+Zorrusso                                           zorrusso.png
