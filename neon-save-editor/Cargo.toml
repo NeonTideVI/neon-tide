@@ -7,16 +7,16 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]
-eframe = { version = "=0.29.1", default-features = false, features = ["glow", "default_fonts"] }
-rfd = "0.15"
-aes = "0.8"
-ctr = "0.9"
-lz4_flex = { version = "0.11", default-features = false, features = ["std", "safe-encode", "safe-decode"] }
+eframe = { version = "=0.37.0", default-features = false, features = ["glow", "default_fonts"] }
+rfd = "0.18"
+aes = "0.9"
+ctr = "0.10"
+lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-encode", "safe-decode"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
-resvg = { version = "0.45", default-features = false }
+resvg = { version = "0.50", default-features = false }
 raw-window-handle = "0.6"
 # Already built in through the PNG reader; used directly to unpack a downloaded release zip.
-miniz_oxide = "0.8"
+miniz_oxide = "0.9"
 
 [build-dependencies]
 winresource = "0.1"
