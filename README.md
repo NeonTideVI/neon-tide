@@ -3,13 +3,14 @@
 # Neon Tide
 
 A free, open-source save editor for **GTA VI story saves on PS5**, for Windows. Edit skills, cash and
-bank, weapons, the map and the garage, including adding vehicles. Written in Rust: one `.exe`, no
+bank, weapons, outfits, the map and the garage, including adding vehicles, weapons and whole outfits. Written in Rust: one `.exe`, no
 installer, no internet needed.
 
 - **Download:** the newest version is under [Releases](https://github.com/NeonTideVI/neon-tide/releases/latest).
   The program's own update check looks there too.
 - **Step-by-step guide and FAQ:** <https://neontidevi.netlify.app>
-- **Status:** works on the saves it was tested with, but the save format is only partly understood.
+- **Status:** works on the saves it was tested with: money, added vehicles, weapons and outfits
+  were tried in the game. The save format is still only partly understood.
 
 > Unofficial, fan-made tool. Not made or endorsed by Rockstar Games or Take-Two Interactive.
 > Editing saves is at your own risk: keep a backup.
@@ -38,9 +39,11 @@ enough to identify a value.
 | **Lucia and Jason** | Strength, Cardio and Focus (level 1 to 4), cash on hand, relationship level |
 | **Buckme bank** | Checking and savings balances. Deposit boxes fill the way the game fills them. |
 | **Garage** | Every vehicle in the save, with picture, class and plate. Type over a plate, swap a stored car's model *(experimental)*, remove a vehicle with its parts and trunk. |
-| **Add vehicles** | A catalog of 194 vehicles (176 land, 18 aircraft) to order from the phone in the game. A police tab (SWAT truck, police Montagne and Maverick, the '19 Buffalo in seven departments' markings, police conversions) *(experimental)*. Copy a stored vehicle from another save *(experimental)*. |
-| **Armory** | Every weapon each character has, with its ammunition. Fill one kind of ammunition or all of them, give a weapon to the other character, top up meds. |
+| **Add vehicles** | A catalog of 194 vehicles (176 land, 18 aircraft) to order from the phone in the game. A police tab (SWAT truck, police Montagne and Maverick, the '19 Buffalo in seven departments' markings, police conversions) *(experimental)*. Copy a stored vehicle from another save *(experimental)*. Seven of the game's special versions, such as the Billionaire sky garage Cheetah *(experimental)*. |
+| **Armory** | Every weapon each character has, with its fitted parts and ammunition. Add weapons from a catalog of 66, each built with its stock kit, then choose mods per slot (572 to choose from). Give a weapon one of the game's 130 named finishes. Fill one kind of ammunition or all of them, give a weapon to the other character, top up meds. |
+| **Wardrobe** | Each character's clothes and saved outfits. Choose the outfit to wear, put garments into an outfit or take them out, and add clothes from a catalog of 2,699 garments *(experimental)*. **+ Outfit** adds a whole outfit at once: 56 outfits taken from outfits the game saved, such as diving gear, a bathrobe, workout and beach outfits, and Naked. |
 | **One-tap options** | Raise stats and skills together, reset physique, set the criminal profile to Professional, lift the map fog on the 489 of 837 cells the tool knows |
+| **Share game data** | Optional, and asks first: sends a save the game wrote (never one the tool edited) to the community file on the project site. Only game data is kept, such as vehicle part lists and weapon kits, which helps the tool learn new builds. |
 
 Safety is built into the way it works:
 - A value is only written where the save has the layout the tool expects. Anything else is left
@@ -116,14 +119,19 @@ This is the hardest part of the save, and where help matters most.
 3. **Police and special vehicles.** Six of the eight police paint jobs of the '19 Buffalo are a best
    guess, and the police spec items of most models are unconfirmed. A save in which you drove off in
    a patrol car of another model or department tells a lot.
-4. **The map.** 348 of the 837 fog cells are not mapped to a place yet.
-5. **Testing in the game.** Options marked experimental need people who try them and report
+4. **Clothes and outfits.** About 800 garments have no known name, and the 31 outfit slots and the
+   states a garment can be in (sleeves rolled up, jacket open) are not identified. Two saves, before
+   and after one change in the game's wardrobe, show a lot.
+5. **The map.** 348 of the 837 fog cells are not mapped to a place yet.
+6. **Testing in the game.** Options marked experimental need people who try them and report
    exactly what happened.
-6. **Code.** Fixes, tests and features agreed in an issue first.
+7. **Code.** Fixes, tests and features agreed in an issue first.
 
 Good places to start reading:
 - `neon-save-editor/src/save.rs` lists every key the tool knows, with a comment on how sure it is.
 - `neon-save-editor/src/builds.rs` has the vehicle builds and what is known about parts.
+- `neon-save-editor/src/weapons.rs` has the weapon catalog, kits, mods and finishes.
+- `neon-save-editor/src/closet.rs` explains how clothes and outfits are stored.
 - `vehicle-dump.cjs` prints the vehicles of a decrypted save, to compare two saves.
 
 ## How it works
@@ -139,7 +147,11 @@ that the result decrypts back to exactly what was written.
 | `neon-save-editor/src/codec.rs` | Decrypting and encrypting the save |
 | `neon-save-editor/src/save.rs` | Reading and writing the save document: every known key |
 | `neon-save-editor/src/builds.rs` | Vehicle builds: spec, configuration and part list per model |
-| `neon-save-editor/src/ui.rs` | The screens |
+| `neon-save-editor/src/weapons.rs` | Weapon names, catalog, kits, mods and finishes |
+| `neon-save-editor/src/closet.rs` | Clothes and saved outfits in the save |
+| `neon-save-editor/src/garments.rs`, `outfit_presets.rs` | The garment catalog and the whole outfits (generated tables) |
+| `neon-save-editor/src/share.rs` | The Share game data button |
+| `neon-save-editor/src/ui.rs`, `wardrobe_ui.rs` | The screens |
 | `assets/` | Pictures built into the program, with `assets/vehicles/_credits.txt` |
 | `vehicle-dump.cjs` | Read-only look at the vehicles in a decrypted save (Node.js 22+) |
 

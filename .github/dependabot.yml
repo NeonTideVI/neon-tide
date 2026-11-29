@@ -7,6 +7,13 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 3
+    # Every 0.x release of egui/eframe changes its interface, so the program has to be adapted by
+    # hand: only their bug-fix releases are proposed here.
+    ignore:
+      - dependency-name: "eframe"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "egui*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       libraries:
         patterns: ["*"]
