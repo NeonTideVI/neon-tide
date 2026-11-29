@@ -207,6 +207,12 @@ pub fn decrypt(raw: &[u8]) -> Res<Decrypted> {
     Ok(Decrypted { jsav, title: h.title, slot: h.slot, intact })
 }
 
+/// True for a save the game encrypted and sealed, with every check passing: the only kind that can
+/// be shared (`crate::share`). An unlocked or unsealed file is never one.
+pub fn sealed(raw: &[u8]) -> bool {
+    parse_header(raw).is_ok_and(|h| h.flags & ENCRYPTED != 0 && h.flags & INTEGRITY != 0) && decrypt(raw).is_ok_and(|d| d.intact)
+}
+
 /// Build a new SARC from a JSAV blob, using the original save as the header template.
 /// The result is decrypted again and compared before it is returned.
 pub fn encrypt(jsav: &[u8], template: &[u8]) -> Res<Vec<u8>> {

@@ -164,9 +164,10 @@ pub fn unzip_exe(zip: &[u8]) -> Result<Vec<u8>, String> {
     Err(format!("The download has no {EXE_NAME} in it."))
 }
 
-/// HTTPS GET from GitHub, with what Windows itself provides (WinHTTP): no extra library.
+/// HTTPS requests with what Windows itself provides (WinHTTP): no extra library. Used for the
+/// update check (GitHub) and for sharing a save's game data (`crate::share`, the project's site).
 #[cfg(windows)]
-mod http {
+pub(crate) mod http {
     use std::ffi::c_void;
     use std::ptr::{null, null_mut};
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -209,15 +210,43 @@ mod http {
         s.encode_utf16().chain(Some(0)).collect()
     }
 
-    fn unreachable_site() -> String {
+    fn unreachable(name: &str) -> String {
         let code = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
-        format!("GitHub could not be reached (Windows error {code}). Check the internet connection, or a firewall that blocks Neon Tide.")
+        format!("{name} could not be reached (Windows error {code}). Check the internet connection, or a firewall that blocks Neon Tide.")
     }
 
     /// The file at `path` on GitHub: at most `limit` bytes. `done` and `total` follow the
     /// download for a progress bar.
     pub fn get(path: &str, limit: usize, done: &AtomicU64, total: &AtomicU64) -> Result<Vec<u8>, String> {
-        let (agent, host, verb, object) = (wide(concat!("NeonTide/", env!("CARGO_PKG_VERSION"))), wide(super::HOST), wide("GET"), wide(path));
+        let (status, body) = request(super::HOST, "GitHub", "GET", path, None, limit, done, total)?;
+        match status {
+            200 => Ok(body),
+            404 => Err("GitHub has no release with update information yet.".to_string()),
+            status => Err(format!("GitHub answered with an error ({status}).")),
+        }
+    }
+
+    /// One HTTPS request to `host` (`name` is how messages call it): the status and at most
+    /// `limit` bytes of the answer. `body` is sent with its content type when given.
+    #[allow(clippy::too_many_arguments)]
+    pub fn request(
+        host: &str,
+        name: &str,
+        verb: &str,
+        path: &str,
+        body: Option<(&[u8], &str)>,
+        limit: usize,
+        done: &AtomicU64,
+        total: &AtomicU64,
+    ) -> Result<(u32, Vec<u8>), String> {
+        let unreachable_site = || unreachable(name);
+        let (agent, host, verb, object) = (wide(concat!("NeonTide/", env!("CARGO_PKG_VERSION"))), wide(host), wide(verb), wide(path));
+        let headers = body.map(|(_, kind)| {
+            wide(&format!(
+                "Content-Type: {kind}
+"
+            ))
+        });
         // SAFETY: every pointer passed is a NUL-terminated buffer or a local that outlives the
         // call, and each handle is closed by its `Owned` when this function returns.
         unsafe {
@@ -236,19 +265,17 @@ mod http {
                 return Err(unreachable_site());
             }
             let request = Owned(WinHttpOpenRequest(connect.0, verb.as_ptr(), object.as_ptr(), null(), null(), null(), FLAG_SECURE | FLAG_REFRESH));
-            if request.0.is_null() || WinHttpSendRequest(request.0, null(), 0, null(), 0, 0, 0) == 0 || WinHttpReceiveResponse(request.0, null_mut()) == 0 {
+            let (head, head_len) = headers.as_ref().map_or((null(), 0), |h| (h.as_ptr(), u32::MAX));
+            let (data, data_len) = body.map_or((null(), 0), |(b, _)| (b.as_ptr().cast::<c_void>(), b.len() as u32));
+            if request.0.is_null() || WinHttpSendRequest(request.0, head, head_len, data, data_len, data_len, 0) == 0 || WinHttpReceiveResponse(request.0, null_mut()) == 0 {
                 return Err(unreachable_site());
             }
             let number = |level: u32| {
                 let (mut value, mut len) = (0u32, 4u32);
                 (WinHttpQueryHeaders(request.0, level | QUERY_NUMBER, null(), (&mut value as *mut u32).cast(), &mut len, null_mut()) != 0).then_some(value)
             };
-            match number(QUERY_STATUS_CODE) {
-                Some(200) => {}
-                Some(404) => return Err("GitHub has no release with update information yet.".to_string()),
-                status => return Err(format!("GitHub answered with an error ({}).", status.unwrap_or(0))),
-            }
-            let too_big = || "The download is larger than a release can be, so it was stopped.".to_string();
+            let status = number(QUERY_STATUS_CODE).unwrap_or(0);
+            let too_big = || "The answer is larger than expected, so it was stopped.".to_string();
             if let Some(length) = number(QUERY_CONTENT_LENGTH) {
                 if length as usize > limit {
                     return Err(too_big());
@@ -263,7 +290,7 @@ mod http {
                     return Err(unreachable_site());
                 }
                 if got == 0 {
-                    return Ok(out);
+                    return Ok((status, out));
                 }
                 out.extend_from_slice(&buffer[..got as usize]);
                 if out.len() > limit {
@@ -276,10 +303,23 @@ mod http {
 }
 
 #[cfg(not(windows))]
-mod http {
+pub(crate) mod http {
     use std::sync::atomic::AtomicU64;
     pub fn get(_path: &str, _limit: usize, _done: &AtomicU64, _total: &AtomicU64) -> Result<Vec<u8>, String> {
         Err("Updates from inside the program are only available on Windows.".to_string())
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub fn request(
+        _host: &str,
+        _name: &str,
+        _verb: &str,
+        _path: &str,
+        _body: Option<(&[u8], &str)>,
+        _limit: usize,
+        _done: &AtomicU64,
+        _total: &AtomicU64,
+    ) -> Result<(u32, Vec<u8>), String> {
+        Err("Connecting is only available on Windows.".to_string())
     }
 }
 

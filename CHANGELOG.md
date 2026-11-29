@@ -2,6 +2,87 @@
 
 What changed in each version of Neon Tide. A release takes its notes from its own section here.
 
+## New in 0.5.16
+
+- Wardrobe: + Outfit adds a whole outfit at once. 56 outfits cloned from the saved outfits of a
+  save the game wrote (27 for Lucia, 29 for Jason), among them Naked (the body only, no clothes),
+  diving gear, a scuba suit, workout, beach, bikini, bathrobe and the game's full sets. The outfit
+  goes into the first empty outfit (or the one shown), and can then be worn. Tried in the game:
+  the character wears the outfit when the save loads.
+- Profile: the Professional switch shows the game's own temperament emoji (`blip_emoji_temperament_04`)
+  instead of the drawn icon.
+- Wardrobe: one more garment named (a teeth grill), from the hash database's new community lists.
+- Armory: ammunition is a column of tiles, each with an icon of its kind of weapon (from
+  game-icons.net) and a small amount field below it; healing items are pills with a pill or
+  syringe icon and the amount; a round button with an ammunition icon, next to the meds button,
+  fills the ammunition;
+  the weapon list shows the same icons with the amount.
+- Armory: a catalog of 32 weapons to add, each built with its stock kit, with Add all. Six of
+  them are built exactly as seen in saves the game wrote; the others are marked TRIAL: built from
+  the public part names and not yet seen in a game-written save. After adding a weapon, choose its
+  mods per slot (sight, muzzle, magazine, grip and so on). The Armory also shows every weapon's
+  fitted parts by name, and a picture of each weapon when one is put in `assets/weapons` (see the
+  list of file names there). Paid-edition weapons and parts are not offered.
+- Armory: the catalog now holds 66 weapons (was 32), 36 of them built exactly as seen in saves the
+  game wrote. New: Hillinger Heathen, Kozlov Hind, Kozlov KVGA-12, Goodwin Comshot 12, AdB PD-90,
+  Fairview Kalinga .50, Fairview FF-50 and FF-SR, Shrewsbury SMS-01, Hillinger M306, Scorpio
+  Akulus, Girardi ES9 Burst, the launchers, the GPMG, more shotguns and SMGs, the machete, knuckles,
+  bat, baton, pool cue, fishing rod and flashlight. Eleven weapons that were TRIAL are now
+  confirmed. Mods to choose from: 572 (was 68), nearly all seen in a game-written save.
+- Garage: seven of the game's special versions can be built (Version: in the vehicle's details),
+  among them the Billionaire sky garage Cheetah, the RB Shaw workshop Sultan, Andrew Node's Thrax and
+  the Leaflinks golden Toros. Their parts come from a car of that version the game built in a
+  player's save, so they may carry that player's paint and mod shop parts. Trial builds.
+- Share game data (menu screen, asks first): sends the open save, as the game wrote it, to the
+  community file on the project's site. The site accepts only a genuine encrypted save (key,
+  checksum and integrity seal), keeps only game data (vehicle part lists, weapon kits and parts,
+  item and slot hashes) and not the file. A save Neon Tide wrote is never sent. The merged file is
+  public at https://neontidevi.netlify.app/api/data. `--share <SARC> [--check]` does the same from
+  the command line.
+- Saves another editor wrote open again: the tool refused them ("layout could not be reproduced
+  exactly") when the save document ended in a different number of zero bytes than the game uses.
+  Those zeros are now allowed; an edited save gets the game's own padding.
+- Fewer unknown names: sports items and tools in the Armory are named (American Football, Volleyball,
+  Shovel, Arras Flasher...), a vehicle on the phone list whose entry names its spec without `_item`
+  (the Bottcher 015A) is named, 57 more garments are named and 27 more can be added, and an unnamed
+  garment says which kind it is ("Unnamed top"). Lists no longer draw over their headers when
+  scrolled.
+- Armory: a third page, Finishes, lists the game's named finishes of the selected weapon ("Quarter
+  Mile ES9", "Raul's 1922"). Add one to the weapon, or Use it: it becomes the finish in use and the
+  one before stays owned. A finish is a kit with no parts of its own, as the game stores it.
+  Paid-edition finishes are left out. TRIAL: not tried in the game yet.
+- In-game names: weapons go by the game's names (Girardi ES18, Hauners H-AT, Arras Bullhead,
+  Hillinger Boomer, Brass Knuckles, Klose K17 MCD, Hillinger M306 TMR), a weapon with one of the
+  game's 130 named finishes fitted goes by that name ("Raul's 1922", "The Silver 1922"), 50
+  vehicles carry their maker's name (Declasse Akane, Piccia Furia), and the Booty Bang Nimbus is
+  named. Names from OnlyMoisties/gta6-native-db, used with permission.
+- Wardrobe (new, next to Armory): per character the saved outfits, the outfit being worn and the
+  clothes. Add clothes from a catalog of 2,402 garments seen in saves the game wrote, put a garment
+  into an outfit (in place of the one worn in that slot) or take one out, and choose the outfit to
+  wear. The catalog holds 2,670 garments of 160 kinds, including helmets, headphones, rings and
+  one-pieces. Garments have no shop names in any open source, so they are named by kind with their
+  cut, style and colour ("Cardigan · slim fit, long sleeves · style 6 · colour 2"), and outfits by
+  what they hold. Tried in the game: outfits and the outfit worn work; adding single clothes is
+  still a trial.
+- Muscle goes up to 16 (was 12): each Strength level spans 4, and the top level runs from 12 to 16,
+  as the game accepts. Setting Strength to the top level gives 16.
+- Armory: a weapon picture fills its frame exactly, without a band around it.
+- Share is a round icon right of the save button, and asks in a small card before it sends.
+- Home screen: a bin on each recent save moves that file to the Windows Recycle Bin (click it twice),
+  where it can be restored. The footer links to the source code on GitHub.
+- Saving without changes leaves a save exactly as it was: a fitness level another editor set above
+  the game's range stays untouched, and the muscle amount is only reset when the strength level
+  changes or lies outside that level's range (it is the progress towards the next level).
+- Garage: a vehicle waiting on the phone list (not delivered yet) now counts as owned, so the same
+  model is not offered a second time and refused when saving.
+- GarlicSaves: Neon Tide now finds the save that GarlicTransfer unpacks for editing and lists it
+  under Recent saves. That save is already unlocked by GarlicSaves, so Neon Tide opens it as it
+  is and saves it back in the same form (the button says Save for GarlicSaves), with a backup.
+  Then send it back to the PS5 with GarlicTransfer. A vehicle can also be copied from such a save.
+- Cash: a wallet that already holds more than $20,000 (put there by another editor) keeps its
+  amount when you change something else. Before, any save cut it to $20,000.
+- The self-test (`--selftest`) also takes a save that GarlicSaves unlocked.
+
 ## New in 0.5.15
 
 - Neon Tide is now a community project, open source under the GNU General Public License v3.0

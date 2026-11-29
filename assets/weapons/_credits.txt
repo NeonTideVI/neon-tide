@@ -1,0 +1,41 @@
+Weapon pictures in this folder come from GTABase.com (https://www.gtabase.com/gta-6/weapons/), used
+with the permission of GTABase.com for Neon Tide, on the condition that each picture shows a small
+credit label. Neon Tide draws "© GTABase.com" on every picture listed here. These pictures are not
+covered by Neon Tide's GPL licence: they remain GTABase.com's, and may not be reused outside Neon
+Tide without their permission. The pictures show Grand Theft Auto VI, (c) Rockstar Games.
+
+weapon id	weapon	source	page
+autorifle_assault_default	Kozlov KZ-59	GTABase.com	https://www.gtabase.com/gta-6/weapons/assault-rifle
+autorifle_battle_default	AdB FRA	GTABase.com	https://www.gtabase.com/gta-6/weapons/fra
+autorifle_special_default	Vom Feuer VF-G1	GTABase.com	https://www.gtabase.com/gta-6/weapons/vf-g1
+heavy_gpmg_default	Goodwin LMG 6	GTABase.com	https://www.gtabase.com/gta-6/weapons/lmg-6
+melee_bat_default	Baseball Bat	GTABase.com	https://www.gtabase.com/gta-6/weapons/baseball-bat
+melee_baton_default	Baton	GTABase.com	https://www.gtabase.com/gta-6/weapons/baton
+melee_golfclub_default	Golf Club	GTABase.com	https://www.gtabase.com/gta-6/weapons/golf-club
+melee_knife_diver	Diving Knife	GTABase.com	https://www.gtabase.com/gta-6/weapons/diving-knife
+melee_knife_edc	EDC Knife	GTABase.com	https://www.gtabase.com/gta-6/weapons/edc-knife
+melee_knife_fixed	Bushcraft Knife	GTABase.com	https://www.gtabase.com/gta-6/weapons/bushcraft-knife
+melee_poolcue_default	Pool Cue	GTABase.com	https://www.gtabase.com/gta-6/weapons/pool-cue
+pistol_fiftycal_default	Fairview Kalinga .50	GTABase.com	https://www.gtabase.com/gta-6/weapons/kalinga-50
+pistol_tactical_default	Schlamm DRX	GTABase.com	https://www.gtabase.com/gta-6/weapons/drx
+revolver_civilian_default	Hawk & Little .38	GTABase.com	https://www.gtabase.com/gta-6/weapons/38
+revolver_compact_default	Wortham WCR1	GTABase.com	https://www.gtabase.com/gta-6/weapons/wcr1
+shotgun_combat_default	Girardi Super400	GTABase.com	https://www.gtabase.com/gta-6/weapons/super400
+shotgun_double_default	Mason & Keen Longshot	GTABase.com	https://www.gtabase.com/gta-6/weapons/longshot
+shotgun_double_short	Mason & Keen Shortstraw	GTABase.com	https://www.gtabase.com/gta-6/weapons/shortstraw
+shotgun_pumpaction_short	Fortune & Son Gorse 425	GTABase.com	https://www.gtabase.com/gta-6/weapons/gorse-425
+shotgun_sbs_short	Shrewsbury Hobo	GTABase.com	https://www.gtabase.com/gta-6/weapons/hobo
+shotgun_semiauto_default	Girardi AZ1200	GTABase.com	https://www.gtabase.com/gta-6/weapons/az1200
+shotgun_semiauto_short	Girardi Verro	GTABase.com	https://www.gtabase.com/gta-6/weapons/verro
+smg_compact_short	Vom Feuer VF5C	GTABase.com	https://www.gtabase.com/gta-6/weapons/vf5c
+smg_heavy_default	BZI Vatra	GTABase.com	https://www.gtabase.com/gta-6/weapons/micro-smg
+smg_machine_default	Zhang Wu Type 9	GTABase.com	https://www.gtabase.com/gta-6/weapons/type-9
+sniper_country_default	Fortune & Son Laird 350	GTABase.com	https://www.gtabase.com/gta-6/weapons/bolt-action-sniper
+sniper_hunter_default	Shrewsbury SM-69	GTABase.com	https://www.gtabase.com/gta-6/weapons/sm-69
+tacrifle_carbine_default	Hawk & Little Mediator	GTABase.com	https://www.gtabase.com/gta-6/weapons/mediator
+tacrifle_hunting_default	Wortham W-14	GTABase.com	https://www.gtabase.com/gta-6/weapons/w-14
+thrown_flashbang_default	Flash Grenade	GTABase.com	https://www.gtabase.com/gta-6/weapons/flashbang
+thrown_grenade_default	Frag Grenade	GTABase.com	https://www.gtabase.com/gta-6/weapons/grenade
+thrown_molotov_default	Molotov	GTABase.com	https://www.gtabase.com/gta-6/weapons/molotov
+melee_knife_default	Hunting Knife	GTABase.com	https://www.gtabase.com/gta-6/weapons/knife
+launched_rpg_default	RPG	GTABase.com	https://www.gtabase.com/gta-6/weapons/rpg-rocket-launcher

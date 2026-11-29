@@ -1,0 +1,22 @@
+Icons in this folder are from game-icons.net (https://game-icons.net), under the Creative Commons
+Attribution 3.0 licence (https://creativecommons.org/licenses/by/3.0/). The black background square
+of each icon was removed; nothing else was changed.
+
+file	icon	author	source
+ammo_pistol.svg	pistol-gun	John Colburn	https://game-icons.net/1x1/john-colburn/pistol-gun.html
+ammo_revolver.svg	revolver	Delapouite	https://game-icons.net/1x1/delapouite/revolver.html
+ammo_smg.svg	uzi	Delapouite	https://game-icons.net/1x1/delapouite/uzi.html
+ammo_rifle.svg	ak47	Skoll	https://game-icons.net/1x1/skoll/ak47.html
+ammo_marksman.svg	famas	Skoll	https://game-icons.net/1x1/skoll/famas.html
+ammo_sporting.svg	winchester-rifle	Skoll	https://game-icons.net/1x1/skoll/winchester-rifle.html
+ammo_shotgun.svg	sawed-off-shotgun	Delapouite	https://game-icons.net/1x1/delapouite/sawed-off-shotgun.html
+ammo_sniper.svg	crosshair	Delapouite	https://game-icons.net/1x1/delapouite/crosshair.html
+ammo_mg.svg	machine-gun	Skoll	https://game-icons.net/1x1/skoll/machine-gun.html
+ammo_thrown_grenade.svg	grenade	Lorc	https://game-icons.net/1x1/lorc/grenade.html
+ammo_thrown_bomb.svg	time-dynamite	Delapouite	https://game-icons.net/1x1/delapouite/time-dynamite.html
+ammo_thrown_flashbang.svg	stun-grenade	Delapouite	https://game-icons.net/1x1/delapouite/stun-grenade.html
+ammo_launched_rpg.svg	rocket	Lorc	https://game-icons.net/1x1/lorc/rocket.html
+ammo_launched_spear.svg	spearfishing	Delapouite	https://game-icons.net/1x1/delapouite/spearfishing.html
+med_pill.svg	pill	Lorc	https://game-icons.net/1x1/lorc/pill.html
+med_syringe.svg	syringe	Sbed	https://game-icons.net/1x1/sbed/syringe.html
+fill_ammo.svg	heavy-bullets	Delapouite	https://game-icons.net/1x1/delapouite/heavy-bullets.html

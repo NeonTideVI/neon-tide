@@ -5,8 +5,11 @@
 //! is rebuilt afterwards.
 
 use crate::codec::Res;
+#[path = "closet.rs"]
+mod closet;
 #[path = "saved_build.rs"]
 mod saved_build;
+pub use closet::{catalog_garment, Garment, Outfits, OUTFIT_MAX, STATE_DEFAULT};
 pub use saved_build::SavedBuild;
 
 pub const MAX_LEVEL: u8 = 3;
@@ -80,6 +83,24 @@ const K_MUSCLE_MASS: &str = "$0x98a91935";
 /// muscle amount and are 0 in every save seen, so they are treated as the body-fat values.
 const K_BODY: [&str; 3] = ["$0xd8540c1f", "$0x1f03ac22", "$0x08afad69"];
 const MASS_PER_LEVEL: i64 = 4;
+/// The muscle amount at the top strength level, full: 16, as the game itself accepts.
+pub const MASS_FULL: i64 = (MAX_LEVEL as i64 + 1) * MASS_PER_LEVEL;
+
+/// The muscle amount to store for a strength level. Each level spans 4 (level 0: 0-3, ..., the top
+/// level: 12-16); within its level's span the amount is the progress towards the next level and is
+/// kept. When the level changes, or the amount is outside the span (an older edit left it
+/// behind), it is set to the start of the level, or to full at the top level.
+fn mass_for(level: i64, have: i64, changed: bool) -> i64 {
+    let top = level >= MAX_LEVEL as i64;
+    let low = level.min(MAX_LEVEL as i64) * MASS_PER_LEVEL;
+    let high = if top { MASS_FULL } else { low + MASS_PER_LEVEL - 1 };
+    let set = if top { MASS_FULL } else { low };
+    if changed || !(low..=high).contains(&have) {
+        set
+    } else {
+        have
+    }
+}
 const H_PLAYER_JASON: u32 = 0x072b_3ff4;
 
 // Inventory block (code): money is stored as currency items in slots.
@@ -215,11 +236,15 @@ struct Kit {
     item: u32,
     slot: u32,
     fitted: bool,
+    /// The kit's fitted flag in the main table (true/false), for switching which kit is in use.
+    flag: Span,
     parts: Vec<(u32, u32, i64, bool)>,
 }
 
 struct Weapon {
     spec: u32,
+    /// Guid of its row in the weapons table: the kits hang under it.
+    guid: i64,
     /// True when the row sits in the owned-weapons slot (not a mission or pick-up weapon).
     owned: bool,
     kits: Vec<Kit>,
@@ -250,9 +275,23 @@ pub struct WeaponInfo {
     /// Index into `weapons::AMMO` of the ammunition this weapon shares with its kind.
     pub ammo: Option<usize>,
     pub owned: bool,
-    pub parts: usize,
     /// The other character does not have this weapon and can be given a copy.
     pub can_give: bool,
+    /// The parts fitted to it, as (slot, part), in the order the save lists them.
+    pub fitted: Vec<(u32, u32)>,
+    /// Its kits, as (kit item, fitted): the stock kit and any of the game's named finishes.
+    pub kits: Vec<(u32, bool)>,
+}
+
+/// A named finish to give a weapon a character has (`crate::weapons::finishes`): added as a kit
+/// under the weapon, and, with `wear`, made the kit in use (the one in use before is switched off).
+/// A finish the weapon already has is only switched to.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct NewFinish {
+    pub character: usize,
+    pub spec: u32,
+    pub kit: u32,
+    pub wear: bool,
 }
 
 /// Append a row to an inventory's main table; returns its guid.
@@ -369,6 +408,7 @@ pub fn new_vehicle_name(new: &NewVehicle) -> String {
     }
     let Some(m) = crate::vehicles::model(new.model) else { return format!("Unknown model {:08X}", new.model) };
     match (new.look, crate::builds::find(new.model)) {
+        (Some(Look::Preset(preset)), _) => special_name(preset, new.model, Some(m)).map_or_else(|| format!("{} (special version)", m.name), str::to_string),
         (Some(_), _) => format!("{} (police)", m.name),
         (None, Some(b)) => special_name(b.preset, b.model, Some(m)).map_or_else(|| m.name.to_string(), str::to_string),
         (None, None) => m.name.to_string(),
@@ -746,6 +786,43 @@ pub struct Edits {
     pub added: Vec<NewVehicle>,
     /// Vehicles to take out of the save: the guids of their rows in the vehicle table.
     pub removed: Vec<i64>,
+    /// Weapons neither character has, built from their stock kit (`crate::weapons::STOCK`).
+    pub new_weapons: Vec<NewWeapon>,
+    /// Garments to add to a character's wardrobe: (character, garment item), from `crate::garments`.
+    pub new_garments: Vec<(usize, u32)>,
+    /// Named finishes to give weapons, or to switch to.
+    pub finishes: Vec<NewFinish>,
+    /// The saved outfit each character wears (its key in `PlayerSavedOutfits`), 0 when unknown.
+    pub outfit: [u32; 2],
+    /// Saved outfits whose garments are changed: (character, outfit key, (item, state) per garment).
+    pub outfit_kits: Vec<(usize, u32, Vec<(u32, u32)>)>,
+}
+
+/// A weapon to add from the catalog: who gets it, the weapon, and the mods to build it with as
+/// (slot, part), each in the place of the stock part of that slot (`crate::weapons::MODS`).
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct NewWeapon {
+    pub character: usize,
+    pub spec: u32,
+    pub mods: Vec<(u32, u32)>,
+}
+
+/// The kit a catalog weapon is built with: the stock kit of `crate::weapons::STOCK`, a chosen mod
+/// in the place of the stock part of its slot (or added, when the stock kit has nothing there).
+fn catalog_kit(spec: u32, mods: &[(u32, u32)]) -> Option<Kit> {
+    let &(_, item, slot, stock, _) = crate::weapons::STOCK.iter().find(|s| joaat(s.0) == spec)?;
+    let mut parts: Vec<(u32, u32, i64, bool)> = stock.iter().map(|&(part, at)| (part, at, 1, true)).collect();
+    for &(at, part) in mods {
+        // Only a mod the table lists for this weapon and slot.
+        if !crate::weapons::MODS.iter().any(|m| joaat(m.0) == spec && m.1 == at && m.3 == part) {
+            continue;
+        }
+        match parts.iter_mut().find(|p| p.1 == at) {
+            Some(p) => p.0 = part,
+            None => parts.push((part, at, 1, true)),
+        }
+    }
+    Some(Kit { item, slot, fitted: true, flag: (0, 0), parts })
 }
 
 // Skills: seven of the 37 attribute values. The game itself writes 50 (60 at most) to them; other
@@ -1222,6 +1299,10 @@ pub struct Save {
     pool: Option<VehiclePool>,
     /// [character] -> weapons and ammunition, when laid out as in the saves examined.
     arsenal: [Option<Arsenal>; 2],
+    /// [character] -> the clothing table, when garments can be added to it.
+    closets: [Option<closet::Closet>; 2],
+    /// [character] -> saved outfits and the one being worn.
+    outfits: [Option<Outfits>; 2],
     fog: Option<Fog>,
     /// [character] -> the 37 attribute values.
     attributes: [Option<Vec<(Span, i64)>>; 2],
@@ -1385,6 +1466,9 @@ impl Save {
         // Adding vehicles needs the vehicle table exactly as in the saves examined.
         let pool = parse_pool(b, code, &money.inventories, &vehicles).unwrap_or(None);
         let arsenal = [parse_arsenal(b, code, 0).unwrap_or(None), parse_arsenal(b, code, 1).unwrap_or(None)];
+        // The wardrobe needs the clothing table and the outfits exactly as in the saves examined.
+        let closets = [closet::parse_closet(b, code, 0).unwrap_or(None), closet::parse_closet(b, code, 1).unwrap_or(None)];
+        let outfits = closet::parse_outfits(b, code).unwrap_or([None, None]);
         let ammo_of = |c: usize| -> Vec<i64> {
             let mut out = vec![0; crate::weapons::AMMO.len()];
             for a in arsenal[c].iter().flat_map(|a: &Arsenal| &a.ammo) {
@@ -1414,6 +1498,11 @@ impl Save {
             skills: false,
             added: Vec::new(),
             removed: Vec::new(),
+            new_weapons: Vec::new(),
+            new_garments: Vec::new(),
+            finishes: Vec::new(),
+            outfit: [0, 1].map(|c| outfits[c].as_ref().map_or(0, |o: &Outfits| o.active)),
+            outfit_kits: Vec::new(),
             reveal_map: false,
             max_stats: false,
             restack: false,
@@ -1447,6 +1536,8 @@ impl Save {
             vehicles,
             pool,
             arsenal,
+            closets,
+            outfits,
             fog,
             attributes,
             health,
@@ -1457,10 +1548,23 @@ impl Save {
             warnings,
             jsav,
         };
-        if build_jsav(&save.jsav[start..end])? != save.jsav {
+        // The index and the document must come out byte for byte. Only the zeros after the document
+        // may differ: the game pads it to a multiple of 16 bytes, and saves another editor wrote
+        // have been seen with other amounts of zeros there (all zero, so nothing is lost).
+        let rebuilt = build_jsav(&save.jsav[start..end])?;
+        if rebuilt.len() < end || rebuilt[..end] != save.jsav[..end] || save.jsav[end..].iter().any(|&b| b != 0) {
             return Err("This save's layout could not be reproduced exactly, so editing it is not safe.".into());
         }
         Ok(save)
+    }
+
+    /// The JSAV document for an edited body: the file as it was when nothing changed (so an
+    /// unedited save keeps its own padding), else rebuilt with the game's padding.
+    fn rebuild(&self, body: &[u8]) -> Res<Vec<u8>> {
+        if body == &self.jsav[self.span.0..self.span.1] {
+            return Ok(self.jsav.clone());
+        }
+        build_jsav(body)
     }
 
     /// Values as stored in the save.
@@ -1470,7 +1574,8 @@ impl Save {
 
     /// The muscle amount stored for a character, and what it should be for a strength level.
     pub fn muscle(&self, character: usize, level: u8) -> Option<(i64, i64)> {
-        self.refs[character][0].mass.map(|(_, v)| (v, level.min(MAX_LEVEL) as i64 * MASS_PER_LEVEL))
+        let changed = level != self.stored.levels[character][0];
+        self.refs[character][0].mass.map(|(_, v)| (v, mass_for(level.min(MAX_LEVEL) as i64, v, changed)))
     }
 
     /// The stored relationship score (0..=100), when this save has one.
@@ -1502,17 +1607,39 @@ impl Save {
             .map(|w| {
                 let known = crate::weapons::WEAPONS.iter().find(|x| joaat(x.0) == w.spec);
                 let (kind, ammo) = known.map_or(("Weapon", None), |x| crate::weapons::kind(x.0));
+                // A weapon with one of the game's named finishes fitted goes by that name ("Raul's 1922").
+                let finish = w.kits.iter().find(|k| k.fitted).and_then(|k| crate::weapons::kit_name(k.item));
                 WeaponInfo {
                     spec: w.spec,
-                    name: known.map_or(format!("Unknown weapon {:08X}", w.spec), |x| x.1.to_string()),
+                    name: finish.map(str::to_string).unwrap_or_else(|| known.map_or(format!("Unknown weapon {:08X}", w.spec), |x| x.1.to_string())),
                     kind,
                     ammo,
                     owned: w.owned,
-                    parts: w.kits.iter().find(|k| k.fitted).or(w.kits.first()).map_or(0, |k| k.parts.len()),
                     can_give: self.givable(1 - character, w.spec),
+                    fitted: w.kits.iter().find(|k| k.fitted).or(w.kits.first()).map_or_else(Vec::new, |k| k.parts.iter().map(|p| (p.1, p.0)).collect()),
+                    kits: w.kits.iter().map(|k| (k.item, k.fitted)).collect(),
                 }
             })
             .collect()
+    }
+
+    /// True when a character's weapon can get, or switch to, one of its named finishes.
+    pub fn can_finish(&self, character: usize, spec: u32, kit: u32) -> bool {
+        let Some(a) = self.arsenal.get(character).and_then(|a| a.as_ref()) else { return false };
+        let Some(w) = a.weapons.iter().find(|w| w.spec == spec) else { return false };
+        let Some(id) = crate::weapons::WEAPONS.iter().find(|x| joaat(x.0) == spec).map(|x| x.0) else { return false };
+        !w.kits.is_empty() && self.money.inventories.get(character).is_some_and(|i| i.is_some()) && crate::weapons::finishes(id).iter().any(|k| k.0 == kit)
+    }
+
+    /// True when a weapon of the catalog (`crate::weapons::STOCK`) can be added for a character:
+    /// the character has none of it, and the weapons table can take a new row.
+    pub fn can_add_weapon(&self, character: usize, spec: u32) -> bool {
+        let Some(a) = self.arsenal.get(character).and_then(|a| a.as_ref()) else { return false };
+        a.container.is_some()
+            && a.history.is_some()
+            && self.money.inventories.get(character).is_some_and(|i| i.is_some())
+            && !a.weapons.iter().any(|w| w.spec == spec)
+            && crate::weapons::STOCK.iter().any(|s| joaat(s.0) == spec)
     }
 
     /// True when `to` can be given the other character's copy of a weapon: an owned gun or blade
@@ -1819,7 +1946,7 @@ impl Save {
         for ((s, e), v) in out {
             body.splice(s - self.span.0..e - self.span.0, v.into_bytes());
         }
-        build_jsav(&body)
+        self.rebuild(&body)
     }
 
     /// How many more vehicles the phone's list takes, or None when this save cannot take a new
@@ -1844,7 +1971,10 @@ impl Save {
     /// A vehicle the save only holds the record of (a car that was driven and never owned) does
     /// not count: the game itself keeps such a record beside an owned vehicle of the same model.
     pub fn owns_model(&self, model: u32) -> bool {
-        self.pool.as_ref().is_some_and(|p| p.models.contains(&model)) || self.vehicles.iter().any(|v| v.listed && v.model == model)
+        // A row the game has not built a vehicle for yet names only its item: the same model,
+        // which a second row with that item would duplicate.
+        let item = crate::builds::find(model).map(|b| b.item);
+        self.pool.as_ref().is_some_and(|p| p.models.contains(&model) || item.is_some_and(|i| p.pending.contains(&i))) || self.vehicles.iter().any(|v| v.listed && v.model == model)
     }
 
     /// The name each added vehicle gets on the phone when it is an aircraft ("Flying Machine"),
@@ -1870,6 +2000,23 @@ impl Save {
     /// offered as an experiment. A named preset, a livery or a kit needs its own parts list too,
     /// and none of those is known.
     pub fn looks(&self, model: u32) -> Vec<(Look, String, String)> {
+        let mut looks = self.police_looks(model);
+        // Special versions whose parts were read from a car of that version the game built.
+        let base = crate::vehicles::model(model);
+        looks.extend(crate::builds::specials(model).map(|s| {
+            let name = special_name(s.preset, model, base).map_or_else(|| "Special version seen in a save".to_string(), str::to_string);
+            let about = crate::presets::named(s.preset).map_or("One of the game's special versions of this vehicle; its name is not known yet.", |p| p.3);
+            (
+                Look::Preset(s.preset),
+                name,
+                format!("{about} Parts read from a car of this version that the game built in a player's save, so it may carry their paint and mod shop parts. A trial build."),
+            )
+        }));
+        looks
+    }
+
+    /// The police versions `looks` offers for a model.
+    fn police_looks(&self, model: u32) -> Vec<(Look, String, String)> {
         match crate::vehicles::model(model).and_then(police_spec) {
             // One per department whose markings the build can wear, the one it was read with first.
             Some(_) if !crate::builds::markings(model).is_empty() => crate::builds::markings(model)
@@ -1911,7 +2058,12 @@ impl Save {
         pool.pending
             .iter()
             .map(|&item| {
-                if let Some(m) = crate::vehicles::MODELS.iter().find(|m| spec_item_hash(m.id) == item) {
+                // The item names the base spec: `vehiclespec_<id>_base_spec_item`, or for 14 models
+                // (the Bottcher 015A among them) `vehiclespec_<id>_base_spec`; a build knows its own.
+                let model = crate::vehicles::MODELS.iter().find(|m| {
+                    spec_item_hash(m.id) == item || joaat(&format!("vehiclespec_{}_base_spec", m.id)) == item || crate::builds::find(m.hash).is_some_and(|b| b.item == item)
+                });
+                if let Some(m) = model {
                     return PendingVehicle { name: m.name.to_string(), id: Some(m.id), class: m.class };
                 }
                 // A service build names its own spec.
@@ -2031,12 +2183,21 @@ impl Save {
         let mut new_rows: Vec<(NewRow, i64)> = Vec::new();
         for c in 0..2 {
             for s in 0..3 {
+                // A level another editor put above the game's range is left as it is unless it is
+                // changed here: saving without changes must not alter the save.
+                let raw = int_at(&self.jsav, self.refs[c][s].value).unwrap_or(0);
+                if edits.levels[c][s] == self.stored.levels[c][s] && raw > MAX_LEVEL as i64 {
+                    continue;
+                }
                 let v = edits.levels[c][s].min(MAX_LEVEL) as i64;
                 out.push((self.refs[c][s].value, v.to_string()));
                 out.push((self.refs[c][s].physique, v.to_string()));
-                // The muscle amount follows the strength level, also when an earlier edit left it behind.
-                if let Some((span, _)) = self.refs[c][s].mass {
-                    out.push((span, (v * MASS_PER_LEVEL).to_string()));
+                // The muscle amount follows the strength level (`mass_for`).
+                if let Some((span, mass)) = self.refs[c][s].mass {
+                    let want = mass_for(v, mass, edits.levels[c][s] != self.stored.levels[c][s]);
+                    if want != mass {
+                        out.push((span, want.to_string()));
+                    }
                 }
             }
         }
@@ -2185,7 +2346,9 @@ impl Save {
 
         for c in 0..2 {
             if let Some((span, old)) = m.wallet[c] {
-                let new = edits.cash[c].clamp(0, CASH_MAX);
+                // Only an amount that was changed is held to the wallet's limit: a save that
+                // already holds more (another editor's doing) keeps it when other things change.
+                let new = if edits.cash[c] == old { old } else { edits.cash[c].clamp(0, CASH_MAX) };
                 if new != old {
                     out.push((span, new.to_string()));
                     for s in m.cash_stats.iter().filter(|s| s.scope == SCOPE[c] && s.value == old) {
@@ -2316,6 +2479,8 @@ impl Save {
                 let (item_id, config, air, spec) = match (saved, stock, new.look) {
                     (Some(v), _, None) if v.model == new.model => (v.item, v.config, false, 0),
                     (None, Some(v), None) => (v.item, v.config, v.air, v.spec),
+                    // A special version: the stock build's spec and item, the version's parts.
+                    (None, Some(v), Some(Look::Preset(preset))) if crate::builds::special(new.model, preset).is_some() => (v.item, v.config, v.air, v.spec),
                     // A police build: the police spec in the record, with the game's own police
                     // parts when those are known and else the stock parts (a conversion). The row
                     // names the police spec's item where the game is known to take it, and the
@@ -2374,6 +2539,7 @@ impl Save {
                         // A conversion with the shared police parts; a model whose police build
                         // is known has them already and is built as that.
                         Some(Look::Equipped) => crate::builds::police(new.model).map_or_else(|| crate::builds::police_equipped(stock.parts), <[u32]>::to_vec),
+                        Some(Look::Preset(preset)) => crate::builds::special(new.model, preset).map_or(stock.parts, |s| s.parts).to_vec(),
                         _ => stock.parts.to_vec(),
                     };
                     build_record(spec, stock.model, &parts, &plate, footer)
@@ -2393,7 +2559,15 @@ impl Save {
                         NewCell::Item => number(item, signed),
                         NewCell::Slot => number(joaat("slotid_vehicle_0"), signed),
                         NewCell::Config => number(config, signed),
-                        NewCell::Preset => number(saved.map_or(stock.filter(|_| new.look.is_none()).map_or(0, |b| b.preset), |v| v.preset), signed),
+                        NewCell::Preset => number(
+                            match (saved, new.look) {
+                                (Some(v), _) => v.preset,
+                                (None, Some(Look::Preset(preset))) => preset,
+                                (None, None) => stock.map_or(0, |b| b.preset),
+                                (None, Some(_)) => 0,
+                            },
+                            signed,
+                        ),
                         NewCell::Nick1 => number(names.0, signed),
                         NewCell::Nick2 => number(names.1, signed),
                         NewCell::Key => number(key, signed),
@@ -2426,17 +2600,34 @@ impl Save {
         // Weapons copied from the other character: a row in the weapons table written as the game
         // writes a bought gun, the source's fitted kit and its parts under it, and an entry in
         // the owned-weapons history.
-        let mut got: Vec<(usize, u32)> = Vec::new();
+        // Weapons from the catalog are written the same way, with their stock kit and chosen mods.
+        let mut wanted: Vec<(usize, u32, Kit)> = Vec::new();
         for &(to, spec) in &edits.given {
-            if to > 1 || got.contains(&(to, spec)) {
+            if to > 1 || wanted.iter().any(|w| (w.0, w.1) == (to, spec)) {
                 continue;
             }
             if !self.givable(to, spec) {
                 return Err("That weapon cannot be given to this character.".into());
             }
-            got.push((to, spec));
-            let (Some(dst), Some(src), Some(meta)) = (&self.arsenal[to], &self.arsenal[1 - to], m.inventories[to].as_ref()) else { continue };
+            let Some(src) = &self.arsenal[1 - to] else { continue };
             let Some(kit) = src.weapons.iter().filter(|w| w.spec == spec && w.owned).find_map(|w| w.kits.iter().find(|k| k.fitted).or(w.kits.first())) else { continue };
+            wanted.push((to, spec, kit.clone()));
+        }
+        for new in &edits.new_weapons {
+            if new.character > 1 || wanted.iter().any(|w| (w.0, w.1) == (new.character, new.spec)) {
+                continue;
+            }
+            if !self.can_add_weapon(new.character, new.spec) {
+                return Err("That weapon cannot be added for this character.".into());
+            }
+            let kit = catalog_kit(new.spec, &new.mods).ok_or("That weapon is not in the catalog.")?;
+            wanted.push((new.character, new.spec, kit));
+        }
+        let mut got: Vec<(usize, u32)> = Vec::new();
+        for (to, spec, kit) in &wanted {
+            let (to, spec) = (*to, *spec);
+            got.push((to, spec));
+            let (Some(dst), Some(meta)) = (&self.arsenal[to], m.inventories[to].as_ref()) else { continue };
             let (Some(container), Some((history, history_end))) = (dst.container, &dst.history) else { continue };
             let st = live[to].get_or_insert_with(|| (meta.rows, meta.parents.clone(), meta.used.clone()));
             let earlier = got.iter().filter(|g| g.0 == to).count() - 1;
@@ -2478,11 +2669,38 @@ impl Save {
                 return Err("This inventory has no room left for another weapon.".into());
             }
         }
+        // Named finishes: a kit row under the weapon (no parts), and which kit is in use.
+        let mut worn_once = std::collections::HashSet::new();
+        for f in &edits.finishes {
+            if !self.can_finish(f.character, f.spec, f.kit) {
+                return Err("That finish cannot be given to this weapon.".into());
+            }
+            if f.wear && !worn_once.insert((f.character, f.spec)) {
+                return Err("Only one finish of a weapon can be in use.".into());
+            }
+            let (Some(a), Some(meta)) = (self.arsenal[f.character].as_ref(), m.inventories[f.character].as_ref()) else { continue };
+            let Some(w) = a.weapons.iter().find(|w| w.spec == f.spec) else { continue };
+            let have = w.kits.iter().find(|k| k.item == f.kit);
+            if have.is_none() {
+                let slot = w.kits.first().map(|k| k.slot).ok_or("That weapon has no kit to go beside.")?;
+                let st = live[f.character].get_or_insert_with(|| (meta.rows, meta.parents.clone(), meta.used.clone()));
+                add_main_row(meta, st, &mut appends, w.guid, f.kit, slot, 1, f.wear);
+            }
+            if f.wear {
+                for k in w.kits.iter().filter(|k| k.flag != (0, 0)) {
+                    let want = k.item == f.kit;
+                    if k.fitted != want {
+                        out.push((k.flag, if want { "true" } else { "false" }.to_string()));
+                    }
+                }
+            }
+        }
+        let garments = self.wardrobe_edits(edits, &mut out, &mut appends, &mut live)?;
         for (n, state) in live.iter().enumerate() {
             if let (Some(st), Some(meta)) = (state, &m.inventories[n]) {
                 let cars = self.pool.as_ref().filter(|p| p.inventory == n).map_or(0, |_| edits.added.len());
                 let weapons = got.iter().filter(|g| g.0 == n).count();
-                if meta.registry_len + st.0 - meta.rows + cars + weapons > ITEM_LIMIT {
+                if meta.registry_len + st.0 - meta.rows + cars + weapons + garments[n] > ITEM_LIMIT {
                     return Err("The selected vehicles and equipment exceed this inventory's capacity.".into());
                 }
             }
@@ -2496,7 +2714,7 @@ impl Save {
         for ((s, e), v) in out {
             body.splice(s - self.span.0..e - self.span.0, v.into_bytes());
         }
-        build_jsav(&body)
+        self.rebuild(&body)
     }
 
     /// One-line description of the money mirrors, for the self-test.
@@ -2694,10 +2912,11 @@ fn parse_arsenal(b: &[u8], code: usize, n: usize) -> Res<Option<Arsenal>> {
                 item: item[k] as u32,
                 slot: slot[k] as u32,
                 fitted: on(k),
+                flag: flags[k],
                 parts: under(guid[k]).into_iter().map(|i| (item[i] as u32, slot[i] as u32, int_at(b, amounts[i]).unwrap_or(1), on(i))).collect(),
             })
             .collect();
-        weapons.push(Weapon { spec: wspec[r] as u32, owned, kits });
+        weapons.push(Weapon { spec: wspec[r] as u32, guid: wguid[r], owned, kits });
     }
 
     // The character the ammunition hangs under: the one row of the character list.
@@ -3105,4 +3324,25 @@ fn build_jsav(body: &[u8]) -> Res<Vec<u8>> {
     let pad = 16 - out.len() % 16;
     out.resize(out.len() + pad, 0);
     Ok(out)
+}
+
+#[cfg(test)]
+mod muscle_tests {
+    use super::{mass_for, MASS_FULL};
+
+    #[test]
+    fn muscle_follows_the_strength_level() {
+        assert_eq!(MASS_FULL, 16);
+        // Raised to the top level: full.
+        assert_eq!(mass_for(3, 4, true), 16);
+        // At the top level, anything from 12 to 16 is kept; 16 is not pulled down to 12.
+        assert_eq!(mass_for(3, 16, false), 16);
+        assert_eq!(mass_for(3, 13, false), 13);
+        // Progress within a level is kept; outside it, the start of the level.
+        assert_eq!(mass_for(0, 1, false), 1);
+        assert_eq!(mass_for(2, 3, false), 8);
+        assert_eq!(mass_for(1, 9, false), 4);
+        // A changed lower level starts at its beginning.
+        assert_eq!(mass_for(2, 16, true), 8);
+    }
 }

@@ -135,7 +135,19 @@ struct Assets {
     avatar: [Option<egui::TextureHandle>; 2],
     bank: Option<egui::TextureHandle>,
     console: Option<egui::TextureHandle>,
+    /// The game's own criminal profile emoji (`assets/blip_emoji_temperament_04.png`).
+    temperament: Option<egui::TextureHandle>,
 }
+
+/// A small picture from the assets, as it is: `assets/<name>.png`.
+fn load_icon(ctx: &egui::Context, name: &str) -> Option<egui::TextureHandle> {
+    let img = image::load_from_memory(&find_asset(name, &["png"])?.0).ok()?.to_rgba8();
+    let color = egui::ColorImage::from_rgba_unmultiplied([img.width() as usize, img.height() as usize], img.as_raw());
+    Some(ctx.load_texture(name, color, egui::TextureOptions::LINEAR))
+}
+
+/// Draws nothing: for a round switch whose picture is painted over it.
+fn no_icon(_p: &Painter, _c: Pos2, _color: Color32) {}
 
 /// The console picture of the guide: `assets/ps5.png`, with its own transparency.
 fn load_console(ctx: &egui::Context) -> Option<egui::TextureHandle> {
@@ -352,11 +364,29 @@ fn pill_icon(p: &Painter, c: Pos2, color: Color32) {
 
 /// A pistol, for the Armory button.
 fn gun_icon(p: &Painter, c: Pos2, color: Color32) {
-    p.rect_filled(Rect::from_min_max(c + vec2(-10.0, -7.0), c + vec2(10.5, -1.5)), Rounding::same(1.2), color);
-    let grip = vec![c + vec2(-9.5, -1.5), c + vec2(-3.0, -1.5), c + vec2(-5.0, 8.5), c + vec2(-10.5, 8.5)];
-    p.add(egui::Shape::convex_polygon(grip, color, Stroke::NONE));
-    p.rect_stroke(Rect::from_min_max(c + vec2(-3.4, -1.5), c + vec2(2.4, 3.4)), Rounding::same(2.0), Stroke::new(1.4_f32, color));
-    p.rect_filled(Rect::from_min_max(c + vec2(7.5, -8.6), c + vec2(9.5, -7.0)), Rounding::ZERO, color);
+    gun_shape(p, c, 1.0, color);
+}
+
+/// The icon of a kind of ammunition with the amount next to it, starting at `left` on the line
+/// `y`. Returns the x where it ends.
+fn ammo_count(ui: &Ui, icon: Option<&egui::TextureHandle>, left: f32, y: f32, amount: i64, color: Color32) -> f32 {
+    if let Some(tex) = icon {
+        egui::Image::from_texture(tex).tint(color).paint_at(ui, Rect::from_center_size(pos2(left + 9.0, y), vec2(18.0, 18.0)));
+    }
+    let p = ui.painter();
+    let text = p.layout_no_wrap(amount.to_string(), semi(12.5), color);
+    let end = left + 24.0 + text.size().x;
+    p.galley(pos2(left + 22.0, y - text.size().y / 2.0), text, color);
+    end
+}
+
+/// The pistol of `gun_icon` at any size: `s` 1.0 is about 21 by 17 points.
+fn gun_shape(p: &Painter, c: Pos2, s: f32, color: Color32) {
+    let v = |x: f32, y: f32| c + vec2(x * s, y * s);
+    p.rect_filled(Rect::from_min_max(v(-10.0, -7.0), v(10.5, -1.5)), Rounding::same(1.2 * s), color);
+    p.add(egui::Shape::convex_polygon(vec![v(-9.5, -1.5), v(-3.0, -1.5), v(-5.0, 8.5), v(-10.5, 8.5)], color, Stroke::NONE));
+    p.rect_stroke(Rect::from_min_max(v(-3.4, -1.5), v(2.4, 3.4)), Rounding::same(2.0 * s), Stroke::new(1.4 * s, color));
+    p.rect_filled(Rect::from_min_max(v(7.5, -8.6), v(9.5, -7.0)), Rounding::ZERO, color);
 }
 
 #[allow(dead_code)]
@@ -490,6 +520,39 @@ fn round_toggle(ui: &Ui, id: Id, c: Pos2, label: &str, hint: &str, on: bool, ena
     let clicked = enabled && resp.clicked();
     resp.on_hover_text(hint);
     clicked
+}
+
+/// A round icon button without a label, the size of a bar button's height (46).
+fn icon_button(ui: &Ui, id: Id, c: Pos2, hint: &str, enabled: bool, on: bool, draw: fn(&Painter, Pos2, Color32)) -> bool {
+    let r = 23.0;
+    let resp = ui.interact(Rect::from_center_size(c, vec2(2.0 * r, 2.0 * r)), id, if enabled { Sense::click() } else { Sense::hover() });
+    let resp = if enabled { resp.on_hover_cursor(CursorIcon::PointingHand) } else { resp };
+    let hov = ui.ctx().animate_bool(id.with("hover"), enabled && resp.hovered());
+    let p = ui.painter();
+    let tone = if on {
+        CYAN
+    } else if enabled {
+        TEXT
+    } else {
+        white(90)
+    };
+    p.circle_filled(c, r, if on { alpha(CYAN, 30) } else { mix(SURFACE_HI, white(60), 0.35 * hov) });
+    p.circle_stroke(c, r, Stroke::new(1.0_f32, if on { CYAN } else { white(if enabled { 34 } else { 16 }) }));
+    draw(p, c, tone);
+    let clicked = enabled && resp.clicked();
+    resp.on_hover_text(hint);
+    clicked
+}
+
+/// Share: three dots joined by two lines.
+fn share_glyph(p: &Painter, c: Pos2, color: Color32) {
+    let (a, b, d) = (c + vec2(-6.5, 0.0), c + vec2(6.0, -7.0), c + vec2(6.0, 7.0));
+    let line = Stroke::new(1.8_f32, color);
+    p.line_segment([a, b], line);
+    p.line_segment([a, d], line);
+    for at in [a, b, d] {
+        p.circle_filled(at, 3.4, color);
+    }
 }
 
 /// Dumbbell: a bar with two weight plates on each side.
@@ -770,6 +833,12 @@ fn badge(p: &Painter, right_center: Pos2, label: &str, color: Color32) {
     p.galley(rect.min + vec2(9.0, 5.0), galley, color);
 }
 
+/// A painter clipped to `rect` within what `p` may already draw on: a row in a scrolling list
+/// stays inside the list when it scrolls past the edge.
+fn clipped(p: &Painter, rect: Rect) -> Painter {
+    p.with_clip_rect(p.clip_rect().intersect(rect))
+}
+
 fn paragraph(p: &Painter, pos: Pos2, width: f32, text: &str, color: Color32) -> f32 {
     let galley = p.layout(text.to_owned(), body(13.5), color, width);
     let h = galley.size().y;
@@ -800,7 +869,7 @@ fn arrow(p: &Painter, c: Pos2, len: f32, color: Color32, width: f32) {
 const GUIDE: [(&str, &str); 10] = [
     (
         "You need the game's own save file",
-        "Neon Tide opens one kind of file: the SARC file the game itself writes, from your own save. It is named like SARC0000 and has no extension.\n\nA file that a save service has packaged, shared or converted will not work, whatever it is called. A NinjaSaves .nsav (such as shared.pub.nsav) is the usual example: it is that service's own locked package, not the game's file, and other services' exports, share links and backups are the same.\n\nTwo services fetch that file from your PS5: GarlicSaves, with its PS5 tool, and NinjaSaves. With GarlicSaves, follow its own steps, open the SARC file here and send it back the same way after Encrypt and save. The steps that follow show NinjaSaves.",
+        "Neon Tide opens one kind of file: the SARC file the game itself writes, from your own save. It is named like SARC0000 and has no extension.\n\nA file that a save service has packaged, shared or converted will not work, whatever it is called. A NinjaSaves .nsav (such as shared.pub.nsav) is the usual example: it is that service's own locked package, not the game's file, and other services' exports, share links and backups are the same.\n\nTwo services fetch that file from your PS5: GarlicSaves, with its PS5 tool, and NinjaSaves. With GarlicSaves, open your save for editing in GarlicTransfer: Neon Tide finds it by itself under Recent saves. Make your changes, choose Save for GarlicSaves, and send it back to the PS5 with GarlicTransfer. The steps that follow show NinjaSaves.",
     ),
     (
         "Import from your PS5",
@@ -1112,6 +1181,74 @@ fn open_site() {
     let _ = std::process::Command::new("explorer.exe").arg(SITE).spawn();
 }
 
+/// The project's source code on GitHub.
+const GITHUB: &str = "https://github.com/NeonTideVI/neon-tide";
+
+fn open_github() {
+    let _ = std::process::Command::new("explorer.exe").arg(GITHUB).spawn();
+}
+
+/// Move a file to the Windows Recycle Bin, where it can be restored.
+#[cfg(windows)]
+fn recycle(path: &Path) -> Result<(), String> {
+    use std::ffi::c_void;
+    #[repr(C)]
+    struct FileOp {
+        hwnd: *mut c_void,
+        func: u32,
+        from: *const u16,
+        to: *const u16,
+        flags: u16,
+        aborted: i32,
+        mappings: *mut c_void,
+        title: *const u16,
+    }
+    #[link(name = "shell32", kind = "raw-dylib")]
+    extern "system" {
+        fn SHFileOperationW(op: *mut FileOp) -> i32;
+    }
+    const FO_DELETE: u32 = 3;
+    // Silent, no question, no error dialog, and to the Recycle Bin (undo), never deleted outright.
+    const FLAGS: u16 = 0x0004 | 0x0010 | 0x0040 | 0x0400;
+    let full = std::fs::canonicalize(path).map_err(|e| e.to_string())?;
+    let text = full.to_string_lossy();
+    let text = text.strip_prefix(r"\\?\").unwrap_or(&text);
+    // A list of paths, each ended by a NUL, the list by a second NUL.
+    let from: Vec<u16> = text.encode_utf16().chain([0, 0]).collect();
+    let mut op = FileOp {
+        hwnd: std::ptr::null_mut(),
+        func: FO_DELETE,
+        from: from.as_ptr(),
+        to: std::ptr::null(),
+        flags: FLAGS,
+        aborted: 0,
+        mappings: std::ptr::null_mut(),
+        title: std::ptr::null(),
+    };
+    // SAFETY: `op` and the NUL-ended path list live until the call returns.
+    let code = unsafe { SHFileOperationW(&mut op) };
+    if code != 0 || op.aborted != 0 || path.exists() {
+        return Err(format!("{} could not be moved to the Recycle Bin (error {code}).", file_name(path)));
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn recycle(path: &Path) -> Result<(), String> {
+    Err(format!("{} can only be moved to the Recycle Bin on Windows.", file_name(path)))
+}
+
+/// A waste bin.
+fn bin_glyph(p: &Painter, c: Pos2, color: Color32) {
+    let line = Stroke::new(1.6_f32, color);
+    p.line_segment([c + vec2(-6.5, -4.5), c + vec2(6.5, -4.5)], line);
+    p.line_segment([c + vec2(-2.0, -6.5), c + vec2(2.0, -6.5)], line);
+    p.add(Shape::closed_line(vec![c + vec2(-5.0, -2.5), c + vec2(5.0, -2.5), c + vec2(4.0, 6.5), c + vec2(-4.0, 6.5)], line));
+    for x in [-1.8_f32, 1.8] {
+        p.line_segment([c + vec2(x, -0.5), c + vec2(x * 0.85, 4.5)], Stroke::new(1.2_f32, color));
+    }
+}
+
 /// A SARC save file found on this PC.
 struct FoundSave {
     path: PathBuf,
@@ -1127,13 +1264,55 @@ struct FoundSave {
 fn sarc_header(path: &Path) -> Option<(String, String)> {
     use std::io::Read;
     let mut head = [0u8; 0x170];
-    std::fs::File::open(path).ok()?.read_exact(&mut head).ok()?;
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut magic = [0u8; 4];
+    file.read_exact(&mut magic).ok()?;
+    if &magic == b"JSAV" {
+        // Unlocked by a save service: no game header, so the title comes from the param.sfo the
+        // PS5 keeps beside the save (sce_sys\param.sfo), and the slot is the file's own name.
+        return unlocked(path).then(|| (param_sfo_title(path).unwrap_or_default(), file_name(path)));
+    }
+    head[..4].copy_from_slice(&magic);
+    file.read_exact(&mut head[4..]).ok()?;
     if &head[..4] != b"ASAV" {
         return None;
     }
     let title: Vec<u16> = head[0x28..0x128].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|&c| c != 0).collect();
     let slot: Vec<u8> = head[0x128..0x160].iter().copied().take_while(|&c| c != 0).collect();
     Some((String::from_utf16_lossy(&title), String::from_utf8_lossy(&slot).into_owned()))
+}
+
+/// True for a save that a save service has unlocked for editing: a file named like SARC0000,
+/// without an extension, whose content is the game's JSAV document itself (GarlicSaves leaves
+/// it like that in GarlicTransfer's edit folder, and takes it back in the same form). A `.jsav`
+/// copy, such as the ones Neon Tide keeps itself, is not one: opening it would change nothing on
+/// the PS5.
+fn unlocked(path: &Path) -> bool {
+    use std::io::Read;
+    let mut magic = [0u8; 4];
+    path.extension().is_none() && file_name(path).starts_with("SARC") && std::fs::File::open(path).and_then(|mut f| f.read_exact(&mut magic)).is_ok() && &magic == b"JSAV"
+}
+
+/// The save's title from the param.sfo the PS5 keeps in `sce_sys` beside it (its SUBTITLE, else
+/// its MAINTITLE), when there is one. A param.sfo is a small key/value table ("\0PSF").
+fn param_sfo_title(save: &Path) -> Option<String> {
+    let sfo = std::fs::read(save.parent()?.join("sce_sys").join("param.sfo")).ok()?;
+    if sfo.len() < 20 || &sfo[..4] != b"\0PSF" {
+        return None;
+    }
+    let u16_at = |o: usize| sfo.get(o..o + 2).map(|b| u16::from_le_bytes([b[0], b[1]]) as usize);
+    let u32_at = |o: usize| sfo.get(o..o + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize);
+    let (keys, data, count) = (u32_at(8)?, u32_at(12)?, u32_at(16)?.min(256));
+    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes.split(|&c| c == 0).next().unwrap_or_default()).trim().to_string();
+    let mut found: Vec<(String, String)> = Vec::new();
+    for i in 0..count {
+        let e = 20 + 16 * i;
+        let (key, len, at) = (u16_at(e)?, u32_at(e + 4)?, u32_at(e + 12)?);
+        let name = text(sfo.get(keys + key..)?);
+        let value = text(sfo.get(data + at..data + at + len)?);
+        found.push((name, value));
+    }
+    ["SUBTITLE", "MAINTITLE"].iter().find_map(|k| found.iter().find(|(n, v)| n == k && !v.is_empty()).map(|(_, v)| v.clone()))
 }
 
 /// The user's Documents folder as Windows knows it: it may have been moved to another drive or
@@ -1238,6 +1417,11 @@ fn find_saves() -> Vec<FoundSave> {
     for folder in documents {
         add(folder.join("NinjaSaves").join("Workspaces"));
     }
+    // GarlicTransfer (GarlicSaves) unpacks a save it opens for editing, already unlocked, to
+    // %APPDATA%\garlic-transfer\save-editor\upload-<id>\workspace\sdimg_SAVEDATASARC0000\SARC0000.
+    if let Some(appdata) = std::env::var_os("APPDATA") {
+        add(PathBuf::from(appdata).join("garlic-transfer").join("save-editor"));
+    }
     for folder in remembered_folders() {
         add(folder);
     }
@@ -1267,7 +1451,7 @@ fn find_saves() -> Vec<FoundSave> {
                         .filter_map(|n| n.split('-').next().map(str::to_string))
                         // Checked byte by byte: a folder name with other letters in it must not be cut in the middle of one.
                         .find(|n| n.len() == 9 && n.bytes().take(4).all(|c| c.is_ascii_uppercase()) && n.bytes().skip(4).all(|c| c.is_ascii_digit()))
-                        .unwrap_or_default();
+                        .unwrap_or_else(|| if unlocked(&path) { "GarlicSaves".to_string() } else { String::new() });
                     let modified = entry.metadata().and_then(|m| m.modified()).ok();
                     out.push(FoundSave { path, title, slot, game, modified });
                 }
@@ -1305,7 +1489,14 @@ fn not_a_save(path: &Path) -> Option<String> {
         );
     }
     if head.starts_with(b"JSAV") {
-        return Some("That is a decrypted .jsav copy. Open the SARC file next to it instead (the same name without .jsav).".to_string());
+        if unlocked(path) {
+            return None;
+        }
+        return Some(
+            "That is a decrypted .jsav copy. Open the SARC file instead: the one next to it with the same name without .jsav, \
+             or the SARC0000 that GarlicSaves unlocked in GarlicTransfer's edit folder."
+                .to_string(),
+        );
     }
     if head.starts_with(b"PK\x03\x04") {
         return Some("That is a zip file. Unpack it first and open the SARC file inside (for example SARC0000).".to_string());
@@ -1438,17 +1629,33 @@ struct Loaded {
     edits: Edits,
     title: String,
     slot: String,
+    /// Unlocked by a save service (GarlicSaves): read and written as the JSAV document itself,
+    /// so the service can lock it again when it sends the save back to the PS5.
+    unlocked: bool,
+}
+
+/// A save file's JSAV document: decrypted from the game's SARC file, or as it is when a save
+/// service has already unlocked it (see `unlocked`).
+fn open_save(path: &Path, raw: &[u8]) -> Result<codec::Decrypted, String> {
+    if unlocked(path) {
+        return Ok(codec::Decrypted { title: param_sfo_title(path).unwrap_or_default(), slot: file_name(path), intact: true, jsav: raw.to_vec() });
+    }
+    codec::decrypt(raw)
 }
 
 fn load(path: &Path, write_jsav: bool) -> Result<(Loaded, String, bool), String> {
     let raw = std::fs::read(path).map_err(|e| format!("Could not read {}: {e}", file_name(path)))?;
-    let dec = codec::decrypt(&raw)?;
+    let dec = open_save(path, &raw)?;
+    let unlocked = unlocked(path);
     let mut note = String::new();
     let mut bad = false;
     if write_jsav {
         // The decrypted copy goes to the program's own folder; nothing is written beside the save.
-        if let Some(copy) = keep_decrypted(path, &dec.jsav) {
-            note = format!("A decrypted copy was put in {}.", kept_in(&copy));
+        // An unlocked save is that document already, so it needs no copy.
+        if !unlocked {
+            if let Some(copy) = keep_decrypted(path, &dec.jsav) {
+                note = format!("A decrypted copy was put in {}.", kept_in(&copy));
+            }
         }
         remember_folder(path);
     }
@@ -1465,28 +1672,45 @@ fn load(path: &Path, write_jsav: bool) -> Result<(Loaded, String, bool), String>
     let mut edits = save.stored().clone();
     // A balance an earlier version left in one overfull entry is offered as a pending change.
     edits.restack = save.overfull() && save.can_overdrive();
-    Ok((Loaded { path: path.to_owned(), raw, save, edits, title: dec.title, slot: dec.slot }, note, bad))
+    Ok((Loaded { path: path.to_owned(), raw, save, edits, title: dec.title, slot: dec.slot, unlocked }, note, bad))
+}
+
+/// The bytes to write for the edited save, and the document they hold: the game's encrypted SARC
+/// file, or for an unlocked save the JSAV document itself, which GarlicSaves locks again when it
+/// sends the save back.
+fn encode(l: &Loaded) -> Result<(Vec<u8>, Vec<u8>), String> {
+    let jsav = l.save.with_edits(&l.edits)?;
+    let bytes = if l.unlocked { jsav.clone() } else { codec::encrypt(&jsav, &l.raw)? };
+    Ok((bytes, jsav))
 }
 
 fn export(l: &mut Loaded) -> Result<Option<String>, String> {
-    let jsav = l.save.with_edits(&l.edits)?;
-    let sarc = codec::encrypt(&jsav, &l.raw)?;
+    let (bytes, jsav) = encode(l)?;
     let updated = Save::parse(jsav.clone())?;
-    let mut dialog = rfd::FileDialog::new().set_title("Save encrypted SARC file").set_file_name(file_name(&l.path));
+    let title = if l.unlocked { "Save the unlocked SARC file for GarlicSaves" } else { "Save encrypted SARC file" };
+    let mut dialog = rfd::FileDialog::new().set_title(title).set_file_name(file_name(&l.path));
     if let Some(dir) = l.path.parent() {
         dialog = dialog.set_directory(dir);
     }
     let Some(out) = dialog.save_file() else { return Ok(None) };
-    let bak = write_with_backup(&out, &sarc, data_folder().map(|d| d.join("backups")))?;
-    keep_decrypted(&out, &jsav);
+    let bak = write_with_backup(&out, &bytes, data_folder().map(|d| d.join("backups")))?;
+    // A file this program wrote is never shared as if the game had written it.
+    crate::share::remember_written(data_folder(), &bytes);
+    if !l.unlocked {
+        keep_decrypted(&out, &jsav);
+    }
     remember_folder(&out);
-    let mut msg = format!("Saved {} and verified that it decrypts correctly.", file_name(&out));
+    let mut msg = if l.unlocked {
+        format!("Saved {} unlocked, as GarlicSaves expects it, and verified that it reads back. Send it back to the PS5 with GarlicTransfer.", file_name(&out))
+    } else {
+        format!("Saved {} and verified that it decrypts correctly.", file_name(&out))
+    };
     if let Some(b) = bak {
         msg += &format!(" The previous file was kept as {} in {}.", file_name(&b), kept_in(&b));
     }
     l.save = updated;
     l.edits = l.save.stored().clone();
-    l.raw = sarc;
+    l.raw = bytes;
     l.path = out;
     Ok(Some(msg))
 }
@@ -1505,6 +1729,11 @@ fn change_count(a: &Edits, b: &Edits) -> usize {
         + a.added.len()
         + a.removed.len()
         + a.given.len()
+        + a.new_weapons.len()
+        + a.new_garments.len()
+        + a.finishes.len()
+        + (0..2).filter(|&c| a.outfit[c] != b.outfit[c]).count()
+        + a.outfit_kits.len()
         + (a.professional != b.professional) as usize
         + (a.relationship != b.relationship) as usize
         + plate_changes(a, b)
@@ -1525,7 +1754,11 @@ enum Screen {
     Bank,
     Garage,
     Armory,
+    Wardrobe,
 }
+
+#[path = "wardrobe_ui.rs"]
+mod wardrobe_ui;
 
 pub struct App {
     assets: Assets,
@@ -1544,6 +1777,11 @@ pub struct App {
     /// Whether the About panel (version and update check) is open.
     about: bool,
     updater: update::Updater,
+    /// Sharing the open save's game data with the community file (`crate::share`).
+    sharer: crate::share::Sharer,
+    wardrobe: wardrobe_ui::Wardrobe,
+    /// A recent save whose bin was clicked once: the next click moves it to the Recycle Bin.
+    delete_armed: Option<PathBuf>,
 
     frames: u32,
     garage: Garage,
@@ -1568,7 +1806,8 @@ impl App {
             Some("lucia") => Screen::Character(0),
             Some("jason") => Screen::Character(1),
             Some("bank") => Screen::Bank,
-            Some("armory") | Some("armory-jason") => Screen::Armory,
+            Some("armory") | Some("armory-jason") | Some("armory-finishes") => Screen::Armory,
+            Some("wardrobe") | Some("wardrobe-jason") | Some("wardrobe-outfits") => Screen::Wardrobe,
             Some("garage")
             | Some("garage-models")
             | Some("garage-catalog")
@@ -1582,7 +1821,13 @@ impl App {
             _ => Screen::Menu,
         };
         let ctx = &cc.egui_ctx;
-        let assets = Assets { logo: load_logo(ctx), avatar: [load_avatar(ctx, 0), load_avatar(ctx, 1)], bank: load_bank(ctx), console: load_console(ctx) };
+        let assets = Assets {
+            logo: load_logo(ctx),
+            avatar: [load_avatar(ctx, 0), load_avatar(ctx, 1)],
+            bank: load_bank(ctx),
+            console: load_console(ctx),
+            temperament: load_icon(ctx, "blip_emoji_temperament_04"),
+        };
         let mut app = App {
             assets,
             loaded: None,
@@ -1599,10 +1844,18 @@ impl App {
                 group: if shot_screen.as_deref() == Some("garage-police") { CATALOG_GROUPS.iter().position(|g| g.0 == "Police").unwrap_or(0) } else { 0 },
                 ..Garage::default()
             },
-            armory: Armory { character: (shot_screen.as_deref() == Some("armory-jason")) as usize, selected: 0 },
+            armory: Armory {
+                character: (shot_screen.as_deref() == Some("armory-jason")) as usize,
+                page: if shot_screen.as_deref() == Some("armory-finishes") { 2 } else { 0 },
+                selected: (shot_screen.as_deref() == Some("armory-finishes")) as usize,
+                ..Default::default()
+            },
             found: find_saves(),
             about: shot_screen.as_deref() == Some("about"),
             updater: update::Updater::default(),
+            sharer: crate::share::Sharer::default(),
+            wardrobe: wardrobe_ui::Wardrobe::for_character((shot_screen.as_deref() == Some("wardrobe-jason")) as usize, shot_screen.as_deref() == Some("wardrobe-outfits")),
+            delete_armed: None,
             guide: shot_screen.as_deref().and_then(|s| s.strip_prefix("guide")).map(|n| n.trim_start_matches('-').parse().unwrap_or(0)),
         };
         if let Some(path) = open {
@@ -1663,6 +1916,9 @@ impl App {
 
     fn open(&mut self, path: &Path, write_jsav: bool) {
         self.failed = None;
+        if self.sharer.state() != crate::share::State::Sending {
+            self.sharer.set(crate::share::State::Idle);
+        }
         if let Some(problem) = not_a_save(path) {
             self.status = problem;
             self.status_bad = true;
@@ -1768,7 +2024,7 @@ impl App {
         p.line_segment([panel.left_top() + vec2(26.0, 0.5), panel.right_top() + vec2(-26.0, 0.5)], Stroke::new(1.0_f32, alpha(PINK, 120)));
         let (px, pw) = (panel.left() + 22.0, width - 44.0);
         p.text(pos2(px, panel.top() + 30.0), Align2::LEFT_CENTER, "Recent saves", semi(18.0), TEXT);
-        p.text(pos2(px, panel.top() + 53.0), Align2::LEFT_CENTER, "Unpacked by NinjaSaves on this PC", body(12.5), white(120));
+        p.text(pos2(px, panel.top() + 53.0), Align2::LEFT_CENTER, "Unpacked by GarlicSaves or NinjaSaves on this PC", body(12.5), white(120));
         let chip = Rect::from_min_size(pos2(panel.right() - 22.0 - 78.0, panel.top() + 18.0), vec2(78.0, 28.0));
         let again = ui.interact(chip, Id::new("rescan"), Sense::click()).on_hover_cursor(CursorIcon::PointingHand).on_hover_text("Look for SARC files again.");
         let lit = ui.ctx().animate_bool(Id::new("rescan-hover"), again.hovered());
@@ -1790,6 +2046,7 @@ impl App {
             );
         }
         let mut pick = None;
+        let mut delete = None;
         for (i, f) in self.found.iter().take(SHOWN).enumerate() {
             let row = Rect::from_min_size(pos2(px, first + i as f32 * 76.0), vec2(pw, 66.0));
             let resp = ui.interact(row, Id::new(("found-save", i)), Sense::click()).on_hover_cursor(CursorIcon::PointingHand).on_hover_text(f.path.display().to_string());
@@ -1807,15 +2064,47 @@ impl App {
             p.text(tile.center(), Align2::CENTER_CENTER, initial, semi(19.0), mix(tone, TEXT, 0.55));
             let tx = tile.right() + 14.0;
             let title = p.layout_no_wrap(name, semi(15.0), TEXT);
-            p.with_clip_rect(row.with_max_x(row.right() - 104.0)).galley(pos2(tx, row.center().y - 19.0), title, TEXT);
+            p.with_clip_rect(row.with_max_x(row.right() - 148.0)).galley(pos2(tx, row.center().y - 19.0), title, TEXT);
             p.text(pos2(tx, row.center().y + 12.0), Align2::LEFT_CENTER, format!("{}  ·  {}", f.slot, f.game), body(12.0), white(120));
+            // A bin at the right end: the first click arms it, the second moves the file to the
+            // Recycle Bin. The date sits left of it.
+            let right = row.right() - 54.0;
             if i == 0 {
-                badge(&p, pos2(row.right() - 14.0, row.center().y - 11.0), "LATEST", PINK);
-                p.text(pos2(row.right() - 14.0, row.center().y + 13.0), Align2::RIGHT_CENTER, ago(f.modified), body(12.0), white(140));
+                badge(&p, pos2(right, row.center().y - 11.0), "LATEST", PINK);
+                p.text(pos2(right, row.center().y + 13.0), Align2::RIGHT_CENTER, ago(f.modified), body(12.0), white(140));
             } else {
-                p.text(pos2(row.right() - 14.0, row.center().y), Align2::RIGHT_CENTER, ago(f.modified), body(12.0), white(140));
+                p.text(pos2(right, row.center().y), Align2::RIGHT_CENTER, ago(f.modified), body(12.0), white(140));
             }
-            if resp.clicked() {
+            let armed = self.delete_armed.as_ref() == Some(&f.path);
+            let bin_at = pos2(row.right() - 28.0, row.center().y);
+            let bin = ui.interact(Rect::from_center_size(bin_at, vec2(36.0, 36.0)), Id::new(("found-save-delete", i)), Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
+            let bin_hov = bin.hovered();
+            let bin = bin.on_hover_text(if armed {
+                "Click again to move this save file to the Recycle Bin."
+            } else {
+                "Delete this save: moves the file to the Recycle Bin, where it can be restored."
+            });
+            if armed || bin_hov || hov > 0.0 {
+                let tone = if armed {
+                    Color32::from_rgb(255, 110, 110)
+                } else if bin_hov {
+                    TEXT
+                } else {
+                    white(130)
+                };
+                if armed || bin_hov {
+                    p.circle_filled(bin_at, 16.0, if armed { Color32::from_rgba_unmultiplied(255, 110, 110, 40) } else { white(18) });
+                }
+                bin_glyph(&p, bin_at, tone);
+            }
+            if bin.clicked() {
+                if armed {
+                    delete = Some(f.path.clone());
+                } else {
+                    self.delete_armed = Some(f.path.clone());
+                }
+            } else if resp.clicked() {
+                self.delete_armed = None;
                 pick = Some(f.path.clone());
             }
         }
@@ -1827,13 +2116,40 @@ impl App {
             self.screen = Screen::Menu;
             self.open(&path, true);
         }
-        p.text(
-            pos2(x, rect.bottom() - 28.0),
-            Align2::LEFT_CENTER,
-            "Unofficial, fan-made tool. Always keep a backup of your save files.  ·  Free and open source  ·  Vehicle pictures: see the credits file",
+        if let Some(path) = delete {
+            self.delete_armed = None;
+            match recycle(&path) {
+                Ok(()) => {
+                    self.status = format!("{} was moved to the Recycle Bin. Restore it from there if you need it again.", path.display());
+                    self.status_bad = false;
+                }
+                Err(e) => {
+                    self.status = e;
+                    self.status_bad = true;
+                }
+            }
+            self.found = find_saves();
+        }
+        let foot = p.layout_no_wrap(
+            "Unofficial, fan-made tool. Always keep a backup of your save files.  ·  Vehicle pictures: see the credits file  ·  ".to_string(),
             body(12.0),
             white(80),
         );
+        let foot_y = rect.bottom() - 28.0;
+        let foot_w = foot.size().x;
+        p.galley(pos2(x, foot_y - foot.size().y / 2.0), foot, white(80));
+        // © and the source code on GitHub, as a link.
+        let credit = p.layout_no_wrap("© 2026 ValorousDuty · Neon Tide on GitHub".to_string(), semi(12.0), PINK);
+        let spot = Rect::from_min_size(pos2(x + foot_w, foot_y - credit.size().y / 2.0 - 2.0), credit.size() + vec2(0.0, 4.0));
+        let gh = ui
+            .interact(spot, Id::new("github"), Sense::click())
+            .on_hover_cursor(CursorIcon::PointingHand)
+            .on_hover_text(format!("Free and open source (GPL-3.0). Opens {GITHUB} in your browser."));
+        let tone = if gh.hovered() { ORANGE } else { PINK };
+        p.galley(spot.min + vec2(0.0, 2.0), credit, tone);
+        if gh.clicked() {
+            open_github();
+        }
         // Top right, beside the window buttons: the version, and a round "i" that opens the About
         // panel. The update check is in there; nothing connects until it is asked for.
         let state = self.updater.state();
@@ -2109,6 +2425,7 @@ impl App {
             Screen::Bank => "  /  Buckme".to_string(),
             Screen::Garage => "  /  Garage".to_string(),
             Screen::Armory => "  /  Armory".to_string(),
+            Screen::Wardrobe => "  /  Wardrobe".to_string(),
         };
         let title = if l.title.is_empty() { "Save".to_string() } else { l.title.clone() };
         // The save's title, with its slot name underneath.
@@ -2126,6 +2443,7 @@ impl App {
             Screen::Bank => bank(ui, area, &mut l, &stored),
             Screen::Garage => garage(ui, area, &mut l, &stored, &mut self.garage),
             Screen::Armory => armory(ui, area, &mut l, &stored, &mut self.armory),
+            Screen::Wardrobe => wardrobe_ui::wardrobe(ui, area, &mut l, &stored, &mut self.wardrobe),
         }
 
         // bottom bar
@@ -2133,13 +2451,16 @@ impl App {
         p.rect_filled(Rect::from_min_max(pos2(rect.left(), top), rect.max), Rounding::ZERO, alpha(BG0, 200));
         p.line_segment([pos2(rect.left(), top), pos2(rect.right(), top)], Stroke::new(1.0_f32, white(14)));
         let cy = top + BOTTOM_BAR / 2.0;
-        let save_rect = Rect::from_min_size(pos2(rect.right() - PAD - 190.0, cy - 23.0), vec2(190.0, 46.0));
+        // Share sits right of the save button, as a round icon.
+        let share_at = pos2(rect.right() - PAD - 23.0, cy);
+        let save_rect = Rect::from_min_size(pos2(share_at.x - 23.0 - 12.0 - 190.0, cy - 23.0), vec2(190.0, 46.0));
         let discard = Rect::from_min_size(pos2(save_rect.left() - 166.0, cy - 23.0), vec2(154.0, 46.0));
         let changes = change_count(&l.edits, &stored);
         if button(ui, Id::new("discard"), discard, "Discard changes", Kind::Secondary, changes > 0) {
             l.edits = stored.clone();
         }
-        if button(ui, Id::new("save"), save_rect, "Encrypt and save", Kind::Primary, true) {
+        let save_label = if l.unlocked { "Save for GarlicSaves" } else { "Encrypt and save" };
+        if button(ui, Id::new("save"), save_rect, save_label, Kind::Primary, true) {
             match export(&mut l) {
                 Ok(Some(msg)) => {
                     self.status = msg;
@@ -2152,6 +2473,7 @@ impl App {
                 Err(e) => self.failed = Some((e, l.edits.clone())),
             }
         }
+        self.share_icon(ui, &p, share_at, top, &l);
         if self.failed.as_ref().is_some_and(|f| f.1 != l.edits) {
             self.failed = None;
         }
@@ -2175,6 +2497,65 @@ impl App {
         let galley = p.layout(msg, body(13.5), col, width);
         p.galley(pos2(rect.left() + PAD, cy - galley.size().y / 2.0), galley, col);
         Some(l)
+    }
+
+    /// Share: send the open save, as the game wrote it, to the community file on the project's
+    /// site. A round icon right of the save button; it asks first, in a small card above it, and
+    /// nothing connects until the user confirms. The answer shows in the status line.
+    fn share_icon(&mut self, ui: &mut Ui, p: &Painter, c: Pos2, bar_top: f32, l: &Loaded) {
+        use crate::share::State;
+        let state = self.sharer.state();
+        let refusal = crate::share::refusal(&l.raw, data_folder());
+        let hint = match (&state, refusal) {
+            (State::Sending, _) => "Sending this save's game data…",
+            (_, Some(why)) => why,
+            _ => "Share game data: adds this save's vehicle builds, weapon kits and item names to the community file. Nothing about you.",
+        };
+        let can = refusal.is_none() && !matches!(state, State::Sending | State::Confirm);
+        if icon_button(ui, Id::new("share"), c, hint, can, matches!(state, State::Confirm | State::Sending), share_glyph) {
+            self.sharer.set(State::Confirm);
+        }
+        match state {
+            State::Confirm => {
+                let card_rect = Rect::from_min_max(pos2(c.x + 23.0 - 420.0, bar_top - 136.0), pos2(c.x + 23.0, bar_top - 12.0));
+                card(p, card_rect);
+                let x = card_rect.left() + 18.0;
+                p.text(pos2(x, card_rect.top() + 24.0), Align2::LEFT_CENTER, "Share this save's game data?", semi(15.0), TEXT);
+                paragraph(
+                    p,
+                    pos2(x, card_rect.top() + 40.0),
+                    card_rect.width() - 36.0,
+                    &format!("Sends the save file to {} over HTTPS. The site checks it is the game's own, keeps only game data, and not the file.", crate::share::HOST),
+                    white(140),
+                );
+                let row = card_rect.bottom() - 18.0 - 34.0;
+                if button(ui, Id::new("share-send"), Rect::from_min_size(pos2(card_rect.right() - 18.0 - 96.0, row), vec2(96.0, 34.0)), "Send", Kind::Primary, true) {
+                    self.sharer.start(l.raw.clone());
+                }
+                if button(
+                    ui,
+                    Id::new("share-cancel"),
+                    Rect::from_min_size(pos2(card_rect.right() - 18.0 - 96.0 - 10.0 - 96.0, row), vec2(96.0, 34.0)),
+                    "Cancel",
+                    Kind::Secondary,
+                    true,
+                ) {
+                    self.sharer.set(State::Idle);
+                }
+            }
+            State::Sending => ui.ctx().request_repaint_after(std::time::Duration::from_millis(200)),
+            State::Done(m) => {
+                self.status = m;
+                self.status_bad = false;
+                self.sharer.set(State::Idle);
+            }
+            State::Failed(e) => {
+                self.status = format!("Not shared. {e}");
+                self.status_bad = true;
+                self.sharer.set(State::Idle);
+            }
+            State::Idle => {}
+        }
     }
 
     fn menu(&mut self, ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits) {
@@ -2204,7 +2585,7 @@ impl App {
             "Both characters are already lean and balanced.".to_string()
         };
         let cy = area.top() + 29.0;
-        if round_toggle(ui, Id::new("lean"), pos2(area.right() - 363.0, cy), "Fitness", &hint, on, on || needed, fit_icon) {
+        if round_toggle(ui, Id::new("lean"), pos2(area.right() - 441.0, cy), "Fitness", &hint, on, on || needed, fit_icon) {
             l.edits.lean = !on;
         }
 
@@ -2212,11 +2593,22 @@ impl App {
         let count: usize = (0..2).map(|c| l.save.weapons(c).len()).sum();
         let hint =
             if count == 0 { "No weapons could be read from this save.".to_string() } else { format!("View the {count} weapons of Lucia and Jason and set their ammunition.") };
-        let edited = l.edits.ammo != stored.ammo || !l.edits.given.is_empty() || l.edits.meds;
+        let edited = l.edits.ammo != stored.ammo || !l.edits.given.is_empty() || l.edits.meds || !l.edits.finishes.is_empty();
         // The two screens sit apart from the switches, behind a thin divider.
-        ui.painter().line_segment([pos2(area.right() - 159.0, cy - 22.0), pos2(area.right() - 159.0, cy + 34.0)], Stroke::new(1.0_f32, white(26)));
-        if round_toggle(ui, Id::new("armory"), pos2(area.right() - 29.0, cy), "Armory", &hint, edited, count > 0, gun_icon) {
+        ui.painter().line_segment([pos2(area.right() - 237.0, cy - 22.0), pos2(area.right() - 237.0, cy + 34.0)], Stroke::new(1.0_f32, white(26)));
+        if round_toggle(ui, Id::new("armory"), pos2(area.right() - 107.0, cy), "Armory", &hint, edited, count > 0, gun_icon) {
             self.screen = Screen::Armory;
+        }
+        // Wardrobe: each character's clothes and outfits.
+        let clothes: usize = (0..2).map(|c| l.save.clothes(c).map_or(0, <[_]>::len)).sum();
+        let hint = if clothes == 0 {
+            "The wardrobe could not be read from this save.".to_string()
+        } else {
+            "Add clothes, change outfits and choose what Lucia and Jason wear.".to_string()
+        };
+        let edited = !l.edits.new_garments.is_empty() || !l.edits.outfit_kits.is_empty() || l.edits.outfit != stored.outfit;
+        if round_toggle(ui, Id::new("wardrobe"), pos2(area.right() - 29.0, cy), "Wardrobe", &hint, edited, clothes > 0, wardrobe_ui::hanger_icon) {
+            self.screen = Screen::Wardrobe;
         }
         // Criminal profile: set both characters to Professional (level 0).
         let on = l.edits.professional;
@@ -2235,8 +2627,15 @@ impl App {
             };
             format!("Criminal profile: {}, {}", part(0), part(1))
         };
-        if round_toggle(ui, Id::new("profile"), pos2(area.right() - 283.0, cy), "Professional", &hint, on, on || needed, profile_icon) {
+        // The game's own emoji for the Professional profile, or a drawn one when the picture is missing.
+        let face = self.assets.temperament.clone();
+        let centre = pos2(area.right() - 361.0, cy);
+        if round_toggle(ui, Id::new("profile"), centre, "Professional", &hint, on, on || needed, if face.is_some() { no_icon } else { profile_icon }) {
             l.edits.professional = !on;
+        }
+        if let Some(face) = &face {
+            let tint = if on || needed { Color32::WHITE } else { Color32::from_white_alpha(130) };
+            egui::Image::from_texture(face).tint(tint).paint_at(ui, Rect::from_center_size(centre, vec2(30.0, 30.0)));
         }
 
         // Map: clear the fog of war from the map cells this tool knows. Nothing else changes.
@@ -2261,7 +2660,7 @@ impl App {
                 true,
             ),
         };
-        if round_toggle(ui, Id::new("map"), pos2(area.right() - 205.0, cy), "Map", &hint, on, on || enabled, map_icon) {
+        if round_toggle(ui, Id::new("map"), pos2(area.right() - 283.0, cy), "Map", &hint, on, on || enabled, map_icon) {
             l.edits.reveal_map = !on;
         }
 
@@ -2302,7 +2701,7 @@ impl App {
                 skills(1)
             )
         };
-        if round_toggle(ui, Id::new("stats"), pos2(area.right() - 441.0, cy), "Stats", &hint, on, on || needed, bars_icon) {
+        if round_toggle(ui, Id::new("stats"), pos2(area.right() - 519.0, cy), "Stats", &hint, on, on || needed, bars_icon) {
             l.edits.max_stats = !on;
             l.edits.skills = !on;
         }
@@ -2314,7 +2713,7 @@ impl App {
             n => format!("View the {n} vehicles in this save and change their models."),
         };
         let edited = plate_changes(&l.edits, stored) > 0 || !l.edits.added.is_empty() || !l.edits.removed.is_empty();
-        if round_toggle(ui, Id::new("garage"), pos2(area.right() - 107.0, cy), "Garage", &hint, edited, count > 0, car_icon) {
+        if round_toggle(ui, Id::new("garage"), pos2(area.right() - 185.0, cy), "Garage", &hint, edited, count > 0, car_icon) {
             self.screen = Screen::Garage;
         }
 
@@ -2473,7 +2872,7 @@ fn character(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, c: usize, 
     }
     if let Some((have, want)) = l.save.muscle(c, l.edits.levels[c][0]) {
         let (text, col) =
-            if have == want { (format!("Muscle {have} of {}", 4 * MAX_LEVEL), white(110)) } else { (format!("Muscle {have}, will be set to {want} on save"), ORANGE) };
+            if have == want { (format!("Muscle {have} of {}", crate::save::MASS_FULL), white(110)) } else { (format!("Muscle {have}, will be set to {want} on save"), ORANGE) };
         p.text(pos2(fit.left() + 28.0, fit.bottom() - 28.0), Align2::LEFT_CENTER, text, body(13.0), col);
     }
     if let Some(v) = l.save.calories(c) {
@@ -2491,6 +2890,8 @@ fn character(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, c: usize, 
     let x = cash.left() + 28.0;
     let w = cash.width() - 56.0;
     if l.save.has_wallet(c) {
+        // An amount above the wallet's limit that is already in the save stays until it is changed.
+        let kept = l.save.stored().cash[c];
         let v = &mut l.edits.cash[c];
         money_field(ui, Rect::from_min_size(pos2(x, cash.top() + 68.0), vec2(w, 60.0)), v, CASH_MAX);
         slider(ui, Rect::from_min_size(pos2(x, cash.top() + 144.0), vec2(w, 22.0)), v, CASH_MAX, accent);
@@ -2505,7 +2906,9 @@ fn character(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, c: usize, 
         if button(ui, Id::new(("cm", c)), Rect::from_min_size(pos2(x + 2.0 * (bw + 10.0), by), vec2(bw, 36.0)), "Max", Kind::Secondary, *v < CASH_MAX) {
             *v = CASH_MAX;
         }
-        *v = (*v).clamp(0, CASH_MAX);
+        if *v != kept {
+            *v = (*v).clamp(0, CASH_MAX);
+        }
         let mut y = cash.top() + 246.0;
         if *v != stored.cash[c] {
             p.text(pos2(x, y), Align2::LEFT_TOP, format!("Previously {}", money(stored.cash[c])), body(13.5), ORANGE);
@@ -2522,17 +2925,163 @@ fn character(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, c: usize, 
 struct Armory {
     character: usize,
     selected: usize,
+    /// A weapon being added from the catalog is selected instead of an owned one: its place in
+    /// `Edits::new_weapons`.
+    adding: Option<usize>,
+    /// The catalog of weapons to add is open.
+    catalog: bool,
+    /// The page the card under the picture shows: 0 the weapon, 1 its fitted parts or mods.
+    page: usize,
+    /// Weapon id -> picture from `assets/weapons/<id without weaponspec_>.(png|jpg)`, loaded on first use.
+    pictures: std::collections::HashMap<&'static str, Option<WeaponPicture>>,
+    /// Weapon id (without weaponspec_) -> the source `assets/weapons/_credits.txt` gives its picture, read once.
+    credits: Option<std::collections::HashMap<String, String>>,
+    /// The icon of each kind of ammunition, in `crate::weapons::AMMO` order, rendered once.
+    icons: Option<Vec<Option<egui::TextureHandle>>>,
+    /// The pill (Zombix) and syringe (Adrenaline) icons of the healing items, rendered once.
+    med_icons: Option<[Option<egui::TextureHandle>; 2]>,
+    /// The icon of the fill-ammunition button, rendered once.
+    fill_icon: Option<Option<egui::TextureHandle>>,
+}
+
+/// An icon of `assets/icons` rendered white at 96 pixels, so it can be tinted.
+fn svg_icon(ctx: &egui::Context, stem: &str) -> Option<egui::TextureHandle> {
+    let (data, _) = find_asset(&format!("icons/{stem}"), &["svg"])?;
+    let tree = resvg::usvg::Tree::from_data(&data, &resvg::usvg::Options::default()).ok()?;
+    let px = 96u32;
+    let scale = px as f32 / tree.size().width().max(tree.size().height());
+    let mut pixmap = resvg::tiny_skia::Pixmap::new(px, px)?;
+    resvg::render(&tree, resvg::tiny_skia::Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+    let color = egui::ColorImage::from_rgba_premultiplied([px as usize, px as usize], pixmap.data());
+    Some(ctx.load_texture(format!("icon-{stem}"), color, egui::TextureOptions::LINEAR))
+}
+
+/// A weapon picture and the source to credit on it, as `assets/weapons/_credits.txt` lists it.
+#[derive(Clone)]
+struct WeaponPicture {
+    tex: egui::TextureHandle,
+    credit: Option<String>,
+}
+
+impl Armory {
+    /// The icon of a kind of ammunition: `assets/icons/<ammo id>.svg` (game-icons.net, see the
+    /// credits there), rendered white so it can be tinted.
+    fn icon(&mut self, ctx: &egui::Context, kind: usize) -> Option<egui::TextureHandle> {
+        let icons = self.icons.get_or_insert_with(|| crate::weapons::AMMO.iter().map(|a| svg_icon(ctx, a.0)).collect());
+        icons.get(kind).cloned().flatten()
+    }
+
+    /// The icon of the fill-ammunition button.
+    fn fill_icon(&mut self, ctx: &egui::Context) -> Option<egui::TextureHandle> {
+        self.fill_icon.get_or_insert_with(|| svg_icon(ctx, "fill_ammo")).clone()
+    }
+
+    /// The icon of a healing item: a syringe for Adrenaline, a pill for Zombix.
+    fn med_icon(&mut self, ctx: &egui::Context, name: &str) -> Option<egui::TextureHandle> {
+        let icons = self.med_icons.get_or_insert_with(|| [svg_icon(ctx, "med_pill"), svg_icon(ctx, "med_syringe")]);
+        icons[usize::from(name == "Adrenaline")].clone()
+    }
+
+    fn picture(&mut self, ctx: &egui::Context, id: Option<&'static str>) -> Option<WeaponPicture> {
+        let id = id?;
+        let credits = self.credits.get_or_insert_with(|| {
+            let text = find_asset("weapons/_credits", &["txt"]).map(|f| String::from_utf8_lossy(&f.0).into_owned()).unwrap_or_default();
+            text.lines()
+                .filter_map(|l| {
+                    let cols: Vec<&str> = l.split('\t').collect();
+                    (cols.len() >= 3 && cols[0] != "weapon id").then(|| (cols[0].trim().to_string(), cols[2].trim().to_string()))
+                })
+                .collect()
+        });
+        let credit = credits.get(id.trim_start_matches("weaponspec_")).cloned();
+        self.pictures
+            .entry(id)
+            .or_insert_with(|| {
+                let (data, _) = find_asset(&format!("weapons/{}", id.trim_start_matches("weaponspec_")), &["png", "jpg", "jpeg"])?;
+                let mut img = image::load_from_memory(&data).ok()?.to_rgba8();
+                if img.width() > 800 {
+                    let h = (img.height() as f32 * 800.0 / img.width() as f32).round().max(1.0) as u32;
+                    img = image::imageops::resize(&img, 800, h, image::imageops::FilterType::Triangle);
+                }
+                let color = egui::ColorImage::from_rgba_unmultiplied([img.width() as usize, img.height() as usize], img.as_raw());
+                Some(WeaponPicture { tex: ctx.load_texture(format!("weapon-{id}"), color, egui::TextureOptions::LINEAR), credit })
+            })
+            .clone()
+    }
+}
+
+/// The weapon id (`weaponspec_...`) and name of a weapon hash, when the weapon list has it.
+fn weapon_entry(spec: u32) -> Option<(&'static str, &'static str)> {
+    crate::weapons::WEAPONS.iter().find(|w| crate::save::joaat(w.0) == spec).copied()
+}
+
+/// A weapon picture fitted inside `rect`, with its source in a small label in the corner (the
+/// condition its source gave for its use), or a large gun outline when there is none.
+fn weapon_picture(ui: &Ui, rect: Rect, picture: Option<&WeaponPicture>, accent: Color32, round: impl Into<Rounding>, cover: bool) {
+    let round: Rounding = round.into();
+    if let Some(pic) = picture {
+        // Just the picture. `cover`: it fills all of `rect`, cropped evenly where the shapes
+        // differ; otherwise the frame takes the picture's own shape inside `rect`, shown whole.
+        let size = pic.tex.size_vec2();
+        let (rect, uv) = if cover {
+            let (ta, ra) = (size.x / size.y, rect.width() / rect.height());
+            let uv = if ta > ra {
+                let f = ra / ta;
+                Rect::from_min_max(pos2((1.0 - f) / 2.0, 0.0), pos2((1.0 + f) / 2.0, 1.0))
+            } else {
+                let f = ta / ra;
+                Rect::from_min_max(pos2(0.0, (1.0 - f) / 2.0), pos2(1.0, (1.0 + f) / 2.0))
+            };
+            (rect, uv)
+        } else {
+            let scale = (rect.width() / size.x).min(rect.height() / size.y);
+            (Rect::from_center_size(rect.center(), size * scale), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)))
+        };
+        egui::Image::from_texture(&pic.tex).uv(uv).rounding(round).paint_at(ui, rect);
+        ui.painter().rect_stroke(rect, round, Stroke::new(1.0_f32, white(16)));
+        // The credit goes on the large picture of the selected weapon; a thumbnail is too small.
+        if let Some(credit) = pic.credit.as_ref().filter(|_| rect.height() >= 100.0) {
+            let p = ui.painter();
+            let text = p.layout_no_wrap(format!("© {credit}"), body(11.0), white(225));
+            let pad = vec2(5.0, 2.0);
+            let label = Rect::from_min_size(rect.right_bottom() - text.size() - pad * 2.0 - vec2(4.0, 4.0), text.size() + pad * 2.0);
+            p.rect_filled(label, Rounding::same(4.0), Color32::from_black_alpha(170));
+            p.galley(label.min + pad, text, white(225));
+        }
+        return;
+    }
+    let p = ui.painter();
+    p.rect_filled(rect, round, Color32::from_rgb(15, 10, 26));
+    glow(p, rect.center(), rect.width() * 0.5, accent, 0.10);
+    gun_shape(p, rect.center(), (rect.height() / 26.0).min(rect.width() / 34.0).max(0.8), alpha(accent, 210));
+    p.rect_stroke(rect, round, Stroke::new(1.0_f32, white(16)));
+}
+
+/// A part's slot name and the name of the part on a weapon: "Stock" for the stock part, the
+/// mod's name for a mod in `crate::weapons::MODS`.
+fn part_label(id: Option<&str>, slot: u32, part: u32) -> (&'static str, String) {
+    use crate::weapons::{MODS, SLOTS, STOCK};
+    let slot_name = SLOTS.iter().find(|s| s.0 == slot).map_or("Part", |s| s.1);
+    let Some(id) = id else { return (slot_name, "Part".to_string()) };
+    if STOCK.iter().any(|s| s.0 == id && s.3.iter().any(|p| p.0 == part)) {
+        return (slot_name, "Stock".to_string());
+    }
+    (slot_name, MODS.iter().find(|m| m.0 == id && m.3 == part).map_or_else(|| "Other part".to_string(), |m| m.4.to_string()))
 }
 
 /// A whole-number field: click to type, or drag.
 fn number_field(ui: &mut Ui, rect: Rect, value: &mut i64, min: i64, max: i64) {
     let p = ui.painter();
-    p.rect_filled(rect, Rounding::same(9.0), Color32::from_rgb(15, 10, 26));
-    p.rect_stroke(rect, Rounding::same(9.0), Stroke::new(1.0_f32, white(30)));
-    let inner = rect.shrink2(vec2(8.0, 3.0));
+    // A small field is a pill: fully rounded ends.
+    let round = if rect.height() < 30.0 { rect.height() / 2.0 } else { 9.0 };
+    p.rect_filled(rect, Rounding::same(round), Color32::from_rgb(15, 10, 26));
+    p.rect_stroke(rect, Rounding::same(round), Stroke::new(1.0_f32, white(30)));
+    let small = rect.height() < 30.0;
+    let inner = rect.shrink2(vec2(if small { 3.0 } else { 8.0 }, if small { 1.0 } else { 3.0 }));
+    let font = if small { (rect.height() * 0.55).clamp(11.0, 14.0) } else { 16.0 };
     ui.allocate_new_ui(egui::UiBuilder::new().max_rect(inner), |ui| {
         for style in [egui::TextStyle::Button, egui::TextStyle::Body, egui::TextStyle::Monospace] {
-            ui.style_mut().text_styles.insert(style, semi(16.0));
+            ui.style_mut().text_styles.insert(style, semi(font));
         }
         let w = &mut ui.style_mut().visuals.widgets;
         for s in [&mut w.inactive, &mut w.hovered, &mut w.active] {
@@ -2579,8 +3128,10 @@ fn armory(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, state: &mut A
         }
         right = chip.left() - 8.0;
     }
+    let fill_x = right - 12.0 - 19.0 - 46.0;
     {
         // Meds: one round switch beside the names fills the Zombix and Adrenaline both carry.
+        // The fill-ammunition button sits left of it (drawn further down, where the weapons are known).
         let carried = (0..2).flat_map(|c| l.save.meds(c)).collect::<Vec<_>>();
         let on = l.edits.meds;
         let enabled = on || carried.iter().any(|m| m.1 < MEDS_FULL);
@@ -2632,23 +3183,39 @@ fn armory(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, state: &mut A
     let who = state.character.min(1);
     let other = 1 - who;
     let weapons = l.save.weapons(who);
+    let fill_spot = pos2(fill_x, area.top() + 27.0);
     let top = area.top() + 104.0;
     if weapons.is_empty() {
         paragraph(&p, pos2(area.left(), top), area.width(), &format!("{}'s weapons could not be read from this save.", CHARACTERS[who]), white(140));
         return;
     }
     state.selected = state.selected.min(weapons.len() - 1);
-    let list_w = (area.width() * 0.40).clamp(340.0, 440.0);
+    if state.adding.is_some_and(|k| l.edits.new_weapons.get(k).is_none_or(|n| n.character != who)) {
+        state.adding = None;
+    }
+    let list_w = (area.width() * 0.36).clamp(320.0, 420.0);
     let list = Rect::from_min_max(pos2(area.left(), top), pos2(area.left() + list_w, area.bottom()));
-    let detail_h = 196.0;
-    let detail = Rect::from_min_max(pos2(list.right() + 22.0, top), pos2(area.right(), top + detail_h));
-    let ammo_card = Rect::from_min_max(pos2(detail.left(), detail.bottom() + 16.0), area.max);
-    let ammo_text = |kind: Option<usize>, edits: &Edits| match kind {
-        Some(k) => format!("{} ammo {}", AMMO[k].1, edits.ammo[who].get(k).copied().unwrap_or(0)),
-        None => "No ammunition".to_string(),
+    let right = Rect::from_min_max(pos2(list.right() + 22.0, top), area.max);
+    // The ammunition in a column of two tiles across at the outer right; left of it the weapon's
+    // picture, with a card of its details and its mods or parts under it.
+    let ammo_w = (right.width() * 0.42).clamp(236.0, 300.0);
+    let ammo_card = Rect::from_min_max(pos2(right.right() - ammo_w, right.top()), area.max);
+    let mid = Rect::from_min_max(right.min, pos2(ammo_card.left() - 18.0, area.bottom()));
+    // The selected weapon's picture spans the full width, as tall as its own shape asks.
+    let selected_id = match state.adding.and_then(|k| l.edits.new_weapons.get(k)) {
+        Some(new) => weapon_entry(new.spec).map(|e| e.0),
+        None => weapon_entry(weapons[state.selected].spec).map(|e| e.0),
     };
+    let aspect = state.picture(ui.ctx(), selected_id).map(|pic| pic.tex.size_vec2()).map(|s| s.x / s.y);
+    let pic_h = aspect.map_or((mid.width() * 0.5).clamp(160.0, 280.0), |a| (mid.width() / a).clamp(140.0, 320.0));
+    let pic_card = Rect::from_min_max(mid.min, pos2(mid.right(), mid.top() + pic_h));
+    let detail = Rect::from_min_max(pos2(mid.left(), pic_card.bottom() + 16.0), mid.max);
+    let addable = crate::weapons::STOCK
+        .iter()
+        .filter(|s| l.save.can_add_weapon(who, crate::save::joaat(s.0)) && !l.edits.new_weapons.iter().any(|n| n.character == who && n.spec == crate::save::joaat(s.0)))
+        .count();
 
-    // Left: the character's weapons, then the ones on their way from the other character.
+    // Left: the character's weapons, the ones on their way, and the button to the catalog.
     card(&p, list);
     let coming: Vec<(usize, String, &'static str)> = l
         .edits
@@ -2659,14 +3226,16 @@ fn armory(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, state: &mut A
         .filter_map(|(k, g)| l.save.weapons(other).into_iter().find(|w| w.spec == g.1).map(|w| (k, w.name, w.kind)))
         .collect();
     let mut remove = None;
-    ui.allocate_new_ui(egui::UiBuilder::new().max_rect(list.shrink2(vec2(10.0, 10.0))), |ui| {
+    let add_button = Rect::from_min_size(pos2(list.left() + 12.0, list.bottom() - 54.0), vec2(list.width() - 24.0, 42.0));
+    let scroll = Rect::from_min_max(list.min + vec2(10.0, 10.0), pos2(list.right() - 10.0, add_button.top() - 8.0));
+    ui.allocate_new_ui(egui::UiBuilder::new().max_rect(scroll), |ui| {
         ui.spacing_mut().item_spacing = vec2(0.0, 6.0);
         egui::ScrollArea::vertical().id_salt(("armory-list", who)).auto_shrink([false, false]).show(ui, |ui| {
             for (i, w) in weapons.iter().enumerate() {
-                let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 52.0), Sense::click());
+                let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 56.0), Sense::click());
                 let resp = resp.on_hover_cursor(CursorIcon::PointingHand);
                 let hov = ui.ctx().animate_bool(Id::new(("weapon-row", who, i)), resp.hovered());
-                let chosen = state.selected == i;
+                let chosen = state.adding.is_none() && !state.catalog && state.selected == i;
                 let accent = if w.owned { ORANGE } else { CYAN };
                 let rp = ui.painter().clone();
                 if chosen {
@@ -2675,31 +3244,67 @@ fn armory(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, state: &mut A
                 } else if hov > 0.0 {
                     rp.rect_filled(row, Rounding::same(12.0), white((12.0 * hov) as u8));
                 }
-                gun_icon(&rp, pos2(row.left() + 26.0, row.center().y), accent);
+                let thumb = Rect::from_min_size(row.left_top() + vec2(6.0, 6.0), vec2(62.0, 44.0));
+                weapon_picture(ui, thumb, state.picture(ui.ctx(), weapon_entry(w.spec).map(|e| e.0)).as_ref(), accent, 9.0, false);
                 let title = rp.layout_no_wrap(w.name.clone(), semi(14.5), TEXT);
-                rp.with_clip_rect(row.with_max_x(row.right() - 84.0)).galley(pos2(row.left() + 50.0, row.center().y - 18.0), title, TEXT);
-                let status = if w.ammo.is_some() { format!("{}  ·  {}", w.kind, ammo_text(w.ammo, &l.edits)) } else { w.kind.to_string() };
-                rp.text(pos2(row.left() + 50.0, row.center().y + 11.0), Align2::LEFT_CENTER, status, body(12.0), white(120));
+                clipped(&rp, row.with_max_x(row.right() - 84.0)).galley(pos2(thumb.right() + 12.0, row.center().y - 18.0), title, TEXT);
+                // The kind of ammunition as an icon with the amount carried, then the kind of weapon.
+                let mut tx = thumb.right() + 12.0;
+                if let Some(k) = w.ammo {
+                    let icon = state.icon(ui.ctx(), k);
+                    tx = ammo_count(ui, icon.as_ref(), tx - 2.0, row.center().y + 11.0, l.edits.ammo[who].get(k).copied().unwrap_or(0), white(185)) + 8.0;
+                }
+                rp.text(pos2(tx, row.center().y + 11.0), Align2::LEFT_CENTER, w.kind, body(12.0), white(115));
                 if !w.owned && w.kind != "Tool" {
                     badge(&rp, pos2(row.right() - 12.0, row.center().y), "CARRIED", CYAN);
                 }
                 if resp.clicked() {
                     state.selected = i;
+                    state.adding = None;
+                    state.catalog = false;
                 }
             }
             for (k, name, kind) in &coming {
-                let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 52.0), Sense::click());
+                let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 56.0), Sense::click());
                 let resp = resp.on_hover_cursor(CursorIcon::PointingHand);
                 let rp = ui.painter().clone();
                 rp.rect_filled(row, Rounding::same(12.0), white(if resp.hovered() { 16 } else { 6 }));
                 rp.rect_stroke(row, Rounding::same(12.0), Stroke::new(1.0_f32, alpha(GREEN, 110)));
-                gun_icon(&rp, pos2(row.left() + 26.0, row.center().y), GREEN);
+                let thumb = Rect::from_min_size(row.left_top() + vec2(6.0, 6.0), vec2(62.0, 44.0));
+                let spec = l.edits.given[*k].1;
+                weapon_picture(ui, thumb, state.picture(ui.ctx(), weapon_entry(spec).map(|e| e.0)).as_ref(), GREEN, 9.0, false);
                 let title = rp.layout_no_wrap(name.clone(), semi(14.5), TEXT);
-                rp.with_clip_rect(row.with_max_x(row.right() - 84.0)).galley(pos2(row.left() + 50.0, row.center().y - 18.0), title, TEXT);
-                rp.text(pos2(row.left() + 50.0, row.center().y + 11.0), Align2::LEFT_CENTER, format!("{kind}  ·  New, from {}", CHARACTERS[other]), body(12.0), white(120));
+                clipped(&rp, row.with_max_x(row.right() - 84.0)).galley(pos2(thumb.right() + 12.0, row.center().y - 18.0), title, TEXT);
+                rp.text(pos2(thumb.right() + 12.0, row.center().y + 11.0), Align2::LEFT_CENTER, format!("{kind}  ·  New, from {}", CHARACTERS[other]), body(12.0), white(120));
                 rp.text(pos2(row.right() - 14.0, row.center().y), Align2::RIGHT_CENTER, "Remove", semi(12.0), if resp.hovered() { ORANGE } else { white(130) });
                 if resp.clicked() {
                     remove = Some(*k);
+                }
+            }
+            // Weapons being added from the catalog: click to choose their mods.
+            for (k, new) in l.edits.new_weapons.iter().enumerate().filter(|(_, n)| n.character == who) {
+                let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 56.0), Sense::click());
+                let resp = resp.on_hover_cursor(CursorIcon::PointingHand);
+                let rp = ui.painter().clone();
+                let chosen = state.adding == Some(k) && !state.catalog;
+                rp.rect_filled(row, Rounding::same(12.0), if chosen { SURFACE_HI } else { white(if resp.hovered() { 16 } else { 6 }) });
+                rp.rect_stroke(row, Rounding::same(12.0), Stroke::new(1.0_f32, alpha(GREEN, if chosen { 200 } else { 110 })));
+                let entry = weapon_entry(new.spec);
+                let thumb = Rect::from_min_size(row.left_top() + vec2(6.0, 6.0), vec2(62.0, 44.0));
+                weapon_picture(ui, thumb, state.picture(ui.ctx(), entry.map(|e| e.0)).as_ref(), GREEN, 9.0, false);
+                let name = entry.map_or_else(|| format!("Weapon {:08X}", new.spec), |e| e.1.to_string());
+                let title = rp.layout_no_wrap(name, semi(14.5), TEXT);
+                clipped(&rp, row.with_max_x(row.right() - 70.0)).galley(pos2(thumb.right() + 12.0, row.center().y - 18.0), title, TEXT);
+                let mods = match new.mods.len() {
+                    0 => "stock".to_string(),
+                    1 => "1 mod".to_string(),
+                    n => format!("{n} mods"),
+                };
+                rp.text(pos2(thumb.right() + 12.0, row.center().y + 11.0), Align2::LEFT_CENTER, format!("New  ·  {mods}"), body(12.0), white(120));
+                badge(&rp, pos2(row.right() - 12.0, row.center().y), "NEW", GREEN);
+                if resp.clicked() {
+                    state.adding = Some(k);
+                    state.catalog = false;
                 }
             }
         });
@@ -2707,147 +3312,544 @@ fn armory(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, state: &mut A
     if let Some(k) = remove {
         l.edits.given.remove(k);
     }
-
-    // Right, top: the selected weapon.
-    let w = &weapons[state.selected];
-    card(&p, detail);
-    let (x, wd) = (detail.left() + 22.0, detail.width() - 44.0);
-    gun_icon(&p, pos2(x + 12.0, detail.top() + 38.0), if w.owned { ORANGE } else { CYAN });
-    let title = p.layout_no_wrap(w.name.clone(), light(28.0), TEXT);
-    p.with_clip_rect(detail.shrink2(vec2(22.0, 0.0))).galley(pos2(x + 36.0, detail.top() + 18.0), title, TEXT);
-    let parts = match w.parts {
-        0 => String::new(),
-        1 => "  ·  1 part".to_string(),
-        n => format!("  ·  {n} parts"),
-    };
-    let place = if w.owned {
-        "Owned"
-    } else if w.kind == "Tool" {
-        "Tool"
+    let add_label = if state.catalog {
+        "Close the catalog".to_string()
+    } else if addable == 0 {
+        "All catalog weapons added".to_string()
     } else {
-        "Carried, not in the owned weapons"
+        format!("+  Add weapons  ({addable} available)")
     };
-    p.text(pos2(x, detail.top() + 70.0), Align2::LEFT_CENTER, format!("{}  ·  {place}{parts}", w.kind), body(13.0), white(130));
-    let note = match w.ammo {
-        Some(k) => {
-            let sharing: Vec<&str> = weapons.iter().filter(|o| o.ammo == Some(k) && o.spec != w.spec).map(|o| o.name.as_str()).collect();
-            let with = if sharing.is_empty() { "No other weapon of this character uses it.".to_string() } else { format!("Shared with {}.", sharing.join(", ")) };
-            format!("Uses {} ammunition: {} now. {with}", AMMO[k].1.to_lowercase(), l.edits.ammo[who][k])
-        }
-        None => "This weapon uses no ammunition.".to_string(),
-    };
-    paragraph(&p, pos2(x, detail.top() + 90.0), wd, &note, white(150));
-    // Give a copy to the other character.
-    let slot = Rect::from_min_size(pos2(x, detail.bottom() - 54.0), vec2(190.0, 38.0));
-    let already = l.edits.given.iter().position(|g| *g == (other, w.spec));
-    if let Some(k) = already {
-        p.text(pos2(slot.right() + 14.0, slot.center().y), Align2::LEFT_CENTER, format!("{} gets a copy when you save.", CHARACTERS[other]), body(12.5), ORANGE);
-        if button(ui, Id::new(("weapon-ungive", who, state.selected)), slot, "Undo", Kind::Secondary, true) {
-            l.edits.given.remove(k);
-        }
-    } else if w.can_give {
-        if button(ui, Id::new(("weapon-give", who, state.selected)), slot, &format!("Give to {}", CHARACTERS[other]), Kind::Secondary, true) {
-            l.edits.given.push((other, w.spec));
-        }
-        p.text(pos2(slot.right() + 14.0, slot.center().y), Align2::LEFT_CENTER, "Copies this weapon with its kit and parts.", body(12.5), white(110));
-    } else if w.owned && w.kind != "Unarmed" {
-        p.text(pos2(x, slot.center().y), Align2::LEFT_CENTER, format!("{} already has this weapon.", CHARACTERS[other]), body(12.5), white(100));
+    if button(ui, Id::new(("armory-catalog", who)), add_button, &add_label, if state.catalog { Kind::Secondary } else { Kind::Primary }, state.catalog || addable > 0) {
+        state.catalog = !state.catalog;
     }
+
+    if state.catalog {
+        weapon_catalog(ui, right, l, state, who);
+        return;
+    }
+
+    // Right, top: the selected weapon: its picture, and its parts or the mods to build it with.
+    card(&p, detail);
+    let pic = pic_card;
+    let (x, wd) = (detail.left() + 22.0, detail.width() - 44.0);
+    // The card under the picture is a slider: page 0 the weapon, page 1 its fitted parts or mods.
+    let mx = x;
+    // A weapon being added has two pages (weapon, mods); an owned one three (weapon, parts, finishes).
+    let pages = if state.adding.is_some() { 2 } else { 3 };
+    let page = state.page.min(pages - 1);
+    let rows = Rect::from_min_max(pos2(detail.left() + 14.0, detail.top() + 50.0), pos2(detail.right() - 10.0, detail.bottom() - 40.0));
+    if let Some(k) = state.adding {
+        let new = l.edits.new_weapons[k].clone();
+        let entry = weapon_entry(new.spec);
+        weapon_picture(ui, pic, state.picture(ui.ctx(), entry.map(|e| e.0)).as_ref(), GREEN, 18.0, true);
+        let id = entry.map(|e| e.0);
+        let stock = id.and_then(|id| crate::weapons::STOCK.iter().find(|s| s.0 == id));
+        if page == 0 {
+            let title = p.layout_no_wrap(entry.map_or("Weapon", |e| e.1).to_string(), light(26.0), TEXT);
+            p.with_clip_rect(Rect::from_min_max(pos2(x, detail.top()), pos2(detail.right() - 14.0, detail.bottom()))).galley(pos2(x, detail.top() + 18.0), title, TEXT);
+            let kind = id.map_or("Weapon", |id| crate::weapons::kind(id).0);
+            p.text(pos2(x, detail.top() + 64.0), Align2::LEFT_CENTER, format!("{kind}  ·  New for {} when you save", CHARACTERS[who]), body(13.0), GREEN);
+        }
+        let trial = !stock.is_some_and(|s| s.4);
+        let about = if trial {
+            "Trial: built with its stock kit from the public part names. This kit has not been seen in a save the game wrote yet, so it may arrive differently."
+        } else {
+            "Built with its stock kit, exactly as the game writes it in a save."
+        };
+        let used = if page == 0 { paragraph(&p, pos2(x, detail.top() + 82.0), wd, about, white(140)) } else { 0.0 };
+        // One row per slot that has mods: arrows step through stock and the mods of that slot.
+        let mut slots: Vec<(u32, &'static str)> = Vec::new();
+        for m in crate::weapons::MODS.iter().filter(|m| Some(m.0) == id) {
+            if !slots.iter().any(|s| s.0 == m.1) {
+                slots.push((m.1, m.2));
+            }
+        }
+        let after = detail.top() + 92.0 + used;
+        if page == 1 {
+            p.text(pos2(mx, detail.top() + 26.0), Align2::LEFT_CENTER, "Mods", semi(15.0), TEXT);
+            p.text(pos2(detail.right() - 18.0, detail.top() + 26.0), Align2::RIGHT_CENTER, "< > to choose", body(11.5), white(100));
+        }
+        let mut change: Option<(u32, Option<u32>)> = None;
+        if page == 1 {
+            ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rows), |ui| {
+                ui.spacing_mut().item_spacing = vec2(0.0, 4.0);
+                egui::ScrollArea::vertical().id_salt(("armory-mods", who, k)).auto_shrink([false, false]).show(ui, |ui| {
+                    if slots.is_empty() {
+                        let (row, _) = ui.allocate_exact_size(vec2(ui.available_width() - 8.0, 30.0), Sense::hover());
+                        ui.painter().text(row.left_center(), Align2::LEFT_CENTER, "No mods are known for this weapon yet.", body(12.5), white(110));
+                    }
+                    for &(slot, slot_name) in &slots {
+                        let options: Vec<&(&str, u32, &str, u32, &str, bool)> = crate::weapons::MODS.iter().filter(|m| Some(m.0) == id && m.1 == slot).collect();
+                        let has_stock = stock.is_some_and(|s| s.3.iter().any(|p| p.1 == slot));
+                        let current = new.mods.iter().find(|m| m.0 == slot).map(|m| m.1);
+                        let at = current.and_then(|c| options.iter().position(|o| o.3 == c));
+                        let (row, _) = ui.allocate_exact_size(vec2(ui.available_width() - 8.0, 40.0), Sense::hover());
+                        let rp = ui.painter().clone();
+                        rp.rect_filled(row, Rounding::same(10.0), if current.is_some() { alpha(GREEN, 18) } else { white(5) });
+                        rp.text(pos2(row.left() + 12.0, row.center().y), Align2::LEFT_CENTER, slot_name, semi(13.0), white(190));
+                        let (label, seen) = match at {
+                            Some(i) => (options[i].4.to_string(), options[i].5),
+                            None => ((if has_stock { "Stock" } else { "None" }).to_string(), true),
+                        };
+                        let next = Rect::from_min_size(pos2(row.right() - 36.0, row.top() + 5.0), vec2(30.0, 30.0));
+                        let prev = Rect::from_min_size(pos2(row.right() - 36.0 - 30.0 - 132.0 - 8.0, row.top() + 5.0), vec2(30.0, 30.0));
+                        let mid = Rect::from_min_max(pos2(prev.right() + 4.0, row.top()), pos2(next.left() - 4.0, row.bottom()));
+                        let text = rp.layout_no_wrap(label, semi(13.0), if current.is_some() { GREEN } else { TEXT });
+                        clipped(&rp, mid).galley(
+                            pos2(mid.center().x - text.size().x.min(mid.width()) / 2.0, mid.center().y - text.size().y / 2.0 - if seen { 0.0 } else { 5.0 }),
+                            text,
+                            TEXT,
+                        );
+                        if !seen {
+                            rp.text(pos2(mid.center().x, mid.center().y + 10.0), Align2::CENTER_CENTER, "trial", body(10.5), white(110));
+                        }
+                        let count = options.len() + 1;
+                        let pos = at.map_or(0, |i| i + 1);
+                        let pick = |n: usize| if n == 0 { None } else { Some(options[n - 1].3) };
+                        if button(ui, Id::new(("mod-prev", who, k, slot)), prev, "<", Kind::Secondary, true) {
+                            change = Some((slot, pick((pos + count - 1) % count)));
+                        }
+                        if button(ui, Id::new(("mod-next", who, k, slot)), next, ">", Kind::Secondary, true) {
+                            change = Some((slot, pick((pos + 1) % count)));
+                        }
+                    }
+                });
+            });
+        }
+        if let Some((slot, part)) = change {
+            let mods = &mut l.edits.new_weapons[k].mods;
+            mods.retain(|m| m.0 != slot);
+            if let Some(part) = part {
+                mods.push((slot, part));
+            }
+        }
+        if page == 0 {
+            let undo = Rect::from_min_size(pos2(x, after), vec2(150.0, 36.0));
+            if button(ui, Id::new(("weapon-unadd", who, k)), undo, "Don't add", Kind::Secondary, true) {
+                l.edits.new_weapons.remove(k);
+                state.adding = None;
+            }
+            if !new.mods.is_empty() {
+                let reset = Rect::from_min_size(pos2(undo.right() + 10.0, undo.top()), vec2(150.0, 36.0));
+                if button(ui, Id::new(("weapon-stock", who, k)), reset, "Back to stock", Kind::Secondary, true) {
+                    l.edits.new_weapons[k].mods.clear();
+                }
+            }
+        }
+    } else {
+        let w = &weapons[state.selected];
+        let accent = if w.owned { ORANGE } else { CYAN };
+        let id = weapon_entry(w.spec).map(|e| e.0);
+        weapon_picture(ui, pic, state.picture(ui.ctx(), id).as_ref(), accent, 18.0, true);
+        let mut used = 0.0;
+        if page == 0 {
+            let title = p.layout_no_wrap(w.name.clone(), light(26.0), TEXT);
+            p.with_clip_rect(Rect::from_min_max(pos2(x, detail.top()), pos2(detail.right() - 14.0, detail.bottom()))).galley(pos2(x, detail.top() + 18.0), title, TEXT);
+            let place = if w.owned {
+                "Owned"
+            } else if w.kind == "Tool" {
+                "Tool"
+            } else {
+                "Carried, not in the owned weapons"
+            };
+            let mut tx = x;
+            if let Some(k) = w.ammo {
+                let icon = state.icon(ui.ctx(), k);
+                tx = ammo_count(ui, icon.as_ref(), x - 2.0, detail.top() + 64.0, l.edits.ammo[who][k], ORANGE) + 10.0;
+            }
+            p.text(pos2(tx, detail.top() + 64.0), Align2::LEFT_CENTER, format!("{}  ·  {place}", w.kind), body(13.0), white(130));
+            let note = match w.ammo {
+                Some(k) => {
+                    let sharing: Vec<&str> = weapons.iter().filter(|o| o.ammo == Some(k) && o.spec != w.spec).map(|o| o.name.as_str()).collect();
+                    let with = if sharing.is_empty() { "No other weapon of this character uses it.".to_string() } else { format!("Shared with {}.", sharing.join(", ")) };
+                    format!("Uses {} ammunition: {} now. {with}", AMMO[k].1.to_lowercase(), l.edits.ammo[who][k])
+                }
+                None => "This weapon uses no ammunition.".to_string(),
+            };
+            used = paragraph(&p, pos2(x, detail.top() + 82.0), wd, &note, white(150));
+        }
+        let after = detail.top() + 92.0 + used;
+        // The parts fitted to it, by slot, on the second page.
+        if page == 1 {
+            p.text(pos2(mx, detail.top() + 26.0), Align2::LEFT_CENTER, "Fitted parts", semi(15.0), TEXT);
+            ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rows), |ui| {
+                ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
+                egui::ScrollArea::vertical().id_salt(("armory-parts", who, state.selected)).auto_shrink([false, false]).show(ui, |ui| {
+                    let (head, _) = ui.allocate_exact_size(vec2(ui.available_width() - 8.0, 24.0), Sense::hover());
+                    let heading = match w.fitted.len() {
+                        0 => "No parts fitted".to_string(),
+                        1 => "1 part fitted".to_string(),
+                        n => format!("{n} parts fitted"),
+                    };
+                    ui.painter().text(head.left_center(), Align2::LEFT_CENTER, heading, semi(13.0), white(180));
+                    for &(slot, part) in &w.fitted {
+                        let (slot_name, name) = part_label(id, slot, part);
+                        let (row, _) = ui.allocate_exact_size(vec2(ui.available_width() - 8.0, 26.0), Sense::hover());
+                        let rp = ui.painter();
+                        rp.text(pos2(row.left() + 4.0, row.center().y), Align2::LEFT_CENTER, slot_name, body(12.5), white(130));
+                        rp.text(pos2(row.right() - 4.0, row.center().y), Align2::RIGHT_CENTER, name.clone(), semi(12.5), if name == "Stock" { white(170) } else { ORANGE });
+                    }
+                });
+            });
+        }
+        // The game's named finishes of this weapon, on the third page.
+        if page == 2 {
+            p.text(pos2(mx, detail.top() + 26.0), Align2::LEFT_CENTER, "Finishes", semi(15.0), TEXT);
+            p.text(pos2(detail.right() - 18.0, detail.top() + 26.0), Align2::RIGHT_CENTER, "Trial: not tried in the game yet", body(11.5), white(95));
+            let list = id.map(crate::weapons::finishes).unwrap_or_default();
+            let spec = w.spec;
+            let owned_kits = w.kits.clone();
+            let mut action: Option<(u32, &str)> = None;
+            ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rows), |ui| {
+                ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
+                egui::ScrollArea::vertical().id_salt(("armory-finishes", who, state.selected)).auto_shrink([false, false]).show(ui, |ui| {
+                    if list.is_empty() {
+                        ui.add_space(8.0);
+                        ui.label(egui::RichText::new("The game names no finishes for this weapon.").font(body(13.0)).color(white(120)));
+                    }
+                    let pending_wear = l.edits.finishes.iter().find(|f| f.character == who && f.spec == spec && f.wear).map(|f| f.kit);
+                    for k in &list {
+                        let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width() - 8.0, 36.0), Sense::hover());
+                        let rp = ui.painter();
+                        if resp.hovered() {
+                            rp.rect_filled(row, Rounding::same(8.0), white(10));
+                        }
+                        let owned = owned_kits.iter().find(|o| o.0 == k.0);
+                        let pending = l.edits.finishes.iter().find(|f| f.character == who && f.spec == spec && f.kit == k.0);
+                        let in_use = match pending_wear {
+                            Some(kit) => kit == k.0,
+                            None => owned.is_some_and(|o| o.1),
+                        };
+                        let name = rp.layout_no_wrap(k.2.to_string(), semi(13.0), if in_use { GREEN } else { TEXT });
+                        clipped(rp, row.with_max_x(row.right() - 160.0)).galley(pos2(row.left() + 6.0, row.center().y - name.size().y / 2.0), name, TEXT);
+                        let small = |dx: f32, w: f32| Rect::from_min_size(pos2(row.right() - dx, row.center().y - 14.0), vec2(w, 28.0));
+                        match (pending, owned, in_use) {
+                            (Some(f), _, _) => {
+                                badge(rp, pos2(row.right() - 70.0, row.center().y), if f.wear { "IN USE NEXT" } else { "ADDED" }, ORANGE);
+                                if button(ui, Id::new(("finish-undo", who, k.0)), small(62.0, 60.0), "Undo", Kind::Secondary, true) {
+                                    action = Some((k.0, "undo"));
+                                }
+                            }
+                            (None, _, true) => badge(rp, pos2(row.right() - 6.0, row.center().y), "IN USE", GREEN),
+                            (None, Some(_), false) => {
+                                badge(rp, pos2(row.right() - 70.0, row.center().y), "OWNED", white(150));
+                                if button(ui, Id::new(("finish-use", who, k.0)), small(62.0, 60.0), "Use", Kind::Secondary, l.save.can_finish(who, spec, k.0)) {
+                                    action = Some((k.0, "use"));
+                                }
+                            }
+                            (None, None, false) => {
+                                let can = l.save.can_finish(who, spec, k.0);
+                                if button(ui, Id::new(("finish-add", who, k.0)), small(132.0, 62.0), "Add", Kind::Secondary, can) {
+                                    action = Some((k.0, "add"));
+                                }
+                                if button(ui, Id::new(("finish-use", who, k.0)), small(62.0, 60.0), "Use", Kind::Primary, can) {
+                                    action = Some((k.0, "use"));
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+            if let Some((kit, what)) = action {
+                let owned_kit = |k: u32| owned_kits.iter().any(|o| o.0 == k);
+                let mine = |f: &crate::save::NewFinish| f.character == who && f.spec == spec;
+                match what {
+                    "undo" => l.edits.finishes.retain(|f| !(mine(f) && f.kit == kit)),
+                    "add" => l.edits.finishes.push(crate::save::NewFinish { character: who, spec, kit, wear: false }),
+                    _ => {
+                        // One finish in use: another one being put in use is only added, a switch to an owned one is dropped.
+                        l.edits.finishes.retain(|f| !(mine(f) && f.wear && owned_kit(f.kit)));
+                        for f in l.edits.finishes.iter_mut().filter(|f| mine(f) && f.wear) {
+                            f.wear = false;
+                        }
+                        match l.edits.finishes.iter_mut().find(|f| mine(f) && f.kit == kit) {
+                            Some(f) => f.wear = true,
+                            None => l.edits.finishes.push(crate::save::NewFinish { character: who, spec, kit, wear: true }),
+                        }
+                        // Back to the finish already in use: nothing to change.
+                        if owned_kits.iter().any(|o| o.0 == kit && o.1) {
+                            l.edits.finishes.retain(|f| !(mine(f) && f.kit == kit));
+                        }
+                    }
+                }
+            }
+        }
+        // Give a copy to the other character.
+        if page == 0 {
+            let slot = Rect::from_min_size(pos2(x, after), vec2(190.0, 36.0));
+            let already = l.edits.given.iter().position(|g| *g == (other, w.spec));
+            if let Some(k) = already {
+                p.text(pos2(slot.right() + 14.0, slot.center().y), Align2::LEFT_CENTER, format!("{} gets a copy when you save.", CHARACTERS[other]), body(12.5), ORANGE);
+                if button(ui, Id::new(("weapon-ungive", who, state.selected)), slot, "Undo", Kind::Secondary, true) {
+                    l.edits.given.remove(k);
+                }
+            } else if w.can_give {
+                if button(ui, Id::new(("weapon-give", who, state.selected)), slot, &format!("Give to {}", CHARACTERS[other]), Kind::Secondary, true) {
+                    l.edits.given.push((other, w.spec));
+                }
+                p.text(pos2(slot.right() + 14.0, slot.center().y), Align2::LEFT_CENTER, "Copies it with its kit and parts.", body(12.5), white(110));
+            } else if w.owned && w.kind != "Unarmed" {
+                p.text(pos2(x, slot.center().y), Align2::LEFT_CENTER, format!("{} already has this weapon.", CHARACTERS[other]), body(12.5), white(100));
+            }
+        }
+    }
+    // The slider's dots and arrows at the bottom of the card.
+    {
+        let cy = detail.bottom() - 20.0;
+        let names: &[&str] = if state.adding.is_some() { &["Weapon", "Mods"] } else { &["Weapon", "Fitted parts", "Finishes"] };
+        for (n, name) in names.iter().enumerate() {
+            let c = pos2(detail.center().x - 9.0 * (names.len() - 1) as f32 + 18.0 * n as f32, cy);
+            let resp = ui
+                .interact(Rect::from_center_size(c, vec2(16.0, 20.0)), Id::new(("armory-page", n)), Sense::click())
+                .on_hover_cursor(CursorIcon::PointingHand)
+                .on_hover_text(*name);
+            if n == page {
+                p.circle_filled(c, 4.5, ORANGE);
+            } else {
+                p.circle_filled(c, 4.0, if resp.hovered() { white(140) } else { white(60) });
+            }
+            if resp.clicked() {
+                state.page = n;
+            }
+        }
+        for (n, (label, dx)) in [("‹", -40.0), ("›", 40.0)].iter().enumerate() {
+            let c = pos2(detail.center().x + dx, cy);
+            let resp = ui.interact(Rect::from_center_size(c, vec2(26.0, 24.0)), Id::new(("armory-page-arrow", n)), Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
+            p.text(c, Align2::CENTER_CENTER, *label, semi(18.0), if resp.hovered() { TEXT } else { white(110) });
+            if resp.clicked() {
+                state.page = if n == 0 { (page + names.len() - 1) % names.len() } else { (page + 1) % names.len() };
+            }
+        }
+        p.text(pos2(detail.right() - 18.0, cy), Align2::RIGHT_CENTER, names[(page + 1) % names.len()], body(11.5), white(90));
+    }
+    let w = &weapons[state.selected];
 
     // Right, bottom: every kind of ammunition.
-    card(&p, ammo_card);
-    let (ax, aw) = (ammo_card.left() + 22.0, ammo_card.width() - 44.0);
-    p.text(pos2(ax, ammo_card.top() + 28.0), Align2::LEFT_CENTER, format!("{}'s ammunition and meds", CHARACTERS[who]), semi(16.0), TEXT);
+    let (ax, aw) = (ammo_card.left() + 2.0, ammo_card.width() - 4.0);
+    p.text(pos2(ax, ammo_card.top() + 10.0), Align2::LEFT_CENTER, "Ammunition", semi(16.0), TEXT);
     let can_add = l.save.can_add_ammo(who);
     let usable = |k: usize, stored: &Edits| stored.ammo[who][k] > 0 || can_add;
-    if button(
-        ui,
-        Id::new(("ammo-fill", who)),
-        Rect::from_min_size(pos2(ammo_card.right() - 22.0 - 110.0, ammo_card.top() + 10.0), vec2(110.0, 36.0)),
-        "Fill all",
-        Kind::Secondary,
-        true,
-    ) {
-        for (k, a) in AMMO.iter().enumerate() {
-            // Only what the character has, or has a weapon for.
-            let wanted = stored.ammo[who][k] > 0 || weapons.iter().any(|x| x.ammo == Some(k));
-            if wanted && usable(k, stored) {
-                l.edits.ammo[who][k] = l.edits.ammo[who][k].max(a.2);
+    {
+        // Fill all: a round button with an ammunition icon beside the meds button.
+        let wanted: Vec<usize> = (0..AMMO.len()).filter(|&k| (stored.ammo[who][k] > 0 || weapons.iter().any(|x| x.ammo == Some(k))) && usable(k, stored)).collect();
+        let enabled = wanted.iter().any(|&k| l.edits.ammo[who][k] < AMMO[k].2);
+        let resp = ui.interact(Rect::from_center_size(fill_spot, vec2(38.0, 38.0)), Id::new(("ammo-fill", who)), if enabled { Sense::click() } else { Sense::hover() });
+        let resp = if enabled { resp.on_hover_cursor(CursorIcon::PointingHand) } else { resp };
+        p.circle_filled(fill_spot, 19.0, if resp.hovered() && enabled { white(18) } else { white(8) });
+        p.circle_stroke(fill_spot, 19.0, Stroke::new(1.0_f32, white(if enabled { 34 } else { 16 })));
+        if let Some(tex) = state.fill_icon(ui.ctx()) {
+            egui::Image::from_texture(&tex).tint(if enabled { TEXT } else { white(90) }).paint_at(ui, Rect::from_center_size(fill_spot, vec2(22.0, 22.0)));
+        }
+        if enabled && resp.clicked() {
+            for &k in &wanted {
+                l.edits.ammo[who][k] = l.edits.ammo[who][k].max(AMMO[k].2);
             }
         }
+        resp.on_hover_text(if enabled {
+            format!("Fill {}'s ammunition: every kind {} carries or has a weapon for, to a full load.", CHARACTERS[who], CHARACTERS[who])
+        } else {
+            format!("{}'s ammunition is already full.", CHARACTERS[who])
+        });
     }
-    let rows = Rect::from_min_max(pos2(ax, ammo_card.top() + 54.0), pos2(ax + aw, ammo_card.bottom() - 10.0));
-    ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rows), |ui| {
-        ui.spacing_mut().item_spacing = vec2(0.0, 4.0);
-        egui::ScrollArea::vertical().id_salt(("armory-ammo", who)).auto_shrink([false, false]).show(ui, |ui| {
-            for (k, a) in AMMO.iter().enumerate() {
-                let (row, _) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 42.0), Sense::hover());
-                let rp = ui.painter().clone();
-                let users = weapons.iter().filter(|x| x.ammo == Some(k)).count();
-                let selected = w.ammo == Some(k);
-                if selected {
-                    rp.rect_filled(row, Rounding::same(10.0), alpha(ORANGE, 22));
-                    rp.rect_stroke(row, Rounding::same(10.0), Stroke::new(1.0_f32, alpha(ORANGE, 120)));
-                }
-                let changed = l.edits.ammo[who][k] != stored.ammo[who][k];
-                rp.text(pos2(row.left() + 12.0, row.center().y - 8.0), Align2::LEFT_CENTER, a.1, semi(14.0), if changed { ORANGE } else { TEXT });
-                let used = match users {
-                    0 => "No weapon uses it".to_string(),
-                    1 => "1 weapon".to_string(),
-                    n => format!("{n} weapons share it"),
-                };
-                rp.text(pos2(row.left() + 12.0, row.center().y + 10.0), Align2::LEFT_CENTER, format!("{used}  ·  full load {}", a.2), body(11.5), white(110));
-                let field = Rect::from_min_size(pos2(row.right() - 170.0, row.top() + 5.0), vec2(96.0, 32.0));
-                if usable(k, stored) {
-                    let min = if stored.ammo[who][k] > 0 { 1 } else { 0 };
-                    number_field(ui, field, &mut l.edits.ammo[who][k], min, AMMO_MAX);
-                    if button(
-                        ui,
-                        Id::new(("ammo-full", who, k)),
-                        Rect::from_min_size(pos2(field.right() + 8.0, row.top() + 5.0), vec2(58.0, 32.0)),
-                        "Full",
-                        Kind::Secondary,
-                        l.edits.ammo[who][k] != a.2,
-                    ) {
-                        l.edits.ammo[who][k] = a.2;
+    // Every kind of ammunition as a tile in one bar: its icon and name, with the amount below.
+    // All tiles share the width; their height follows, within the room the card has.
+    // Two tiles across and seven down, sharing the column with the meds below them.
+    // A wide gap between the two columns, a narrow one between the rows.
+    let (gap, col_gap, per_row) = (8.0, 24.0, 2);
+    let tile_w = (aw - col_gap) / 2.0;
+    let rows_n = AMMO.len().div_ceil(per_row) as f32;
+    let tile_h = ((ammo_card.height() - 32.0 - 84.0 - gap * (rows_n - 1.0)) / rows_n).clamp(44.0, 64.0);
+    let bar = Rect::from_min_max(pos2(ax, ammo_card.top() + 32.0), pos2(ax + aw, ammo_card.top() + 32.0 + rows_n * tile_h + (rows_n - 1.0) * gap));
+    let icons: Vec<Option<egui::TextureHandle>> = (0..AMMO.len()).map(|k| state.icon(ui.ctx(), k)).collect();
+    ui.allocate_new_ui(egui::UiBuilder::new().max_rect(bar), |ui| {
+        ui.spacing_mut().item_spacing = vec2(gap, gap);
+        for row in AMMO.chunks(per_row).enumerate() {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing = vec2(col_gap, 0.0);
+                for (i, a) in row.1.iter().enumerate() {
+                    let k = row.0 * per_row + i;
+                    let (tile, resp) = ui.allocate_exact_size(vec2(tile_w, tile_h), Sense::hover());
+                    let users: Vec<&str> = weapons.iter().filter(|x| x.ammo == Some(k)).map(|x| x.name.as_str()).collect();
+                    let selected = w.ammo == Some(k) && state.adding.is_none();
+                    let changed = l.edits.ammo[who][k] != stored.ammo[who][k];
+                    let can = usable(k, stored);
+                    let tp = ui.painter().clone();
+                    let tint = if !can {
+                        white(60)
+                    } else if changed || selected {
+                        ORANGE
+                    } else {
+                        white(225)
+                    };
+                    // The icon, with a small pill for the amount right of it.
+                    let fh = 20.0;
+                    // Icon and amount as one group, centred in the tile.
+                    let size = (tile_h - 8.0).min(46.0).min(tile_w * 0.42);
+                    let field_w = (tile_w - size - 14.0).clamp(36.0, 54.0);
+                    let start = tile.center().x - (size + 14.0 + field_w) / 2.0;
+                    let icon = Rect::from_center_size(pos2(start + size / 2.0, tile.center().y), vec2(size, size));
+                    if selected {
+                        tp.circle_filled(icon.center(), size * 0.72, alpha(ORANGE, 22));
                     }
-                } else {
-                    rp.text(pos2(row.right() - 12.0, row.center().y), Align2::RIGHT_CENTER, "Not carried", body(12.5), white(90));
+                    if let Some(tex) = &icons[k] {
+                        egui::Image::from_texture(tex).tint(tint).paint_at(ui, icon);
+                    }
+                    let field = Rect::from_min_size(pos2(icon.right() + 14.0, tile.center().y - fh / 2.0), vec2(field_w, fh));
+                    if can {
+                        let min = if stored.ammo[who][k] > 0 { 1 } else { 0 };
+                        number_field(ui, field, &mut l.edits.ammo[who][k], min, AMMO_MAX);
+                        if changed {
+                            tp.rect_stroke(field, Rounding::same(10.0), Stroke::new(1.0_f32, alpha(ORANGE, 160)));
+                        }
+                    } else {
+                        tp.text(field.center(), Align2::CENTER_CENTER, "—", semi(13.0), white(70));
+                    }
+                    let used = match users.len() {
+                        0 => "No weapon of this character uses it.".to_string(),
+                        _ => format!("Used by {}.", users.join(", ")),
+                    };
+                    let note = if can { format!("Full load {}.", a.2) } else { "Not carried, and this save cannot take a new kind of ammunition.".to_string() };
+                    resp.on_hover_text(format!("{}: {} now. {used} {note}", a.1, l.edits.ammo[who][k]));
                 }
-            }
-            // Healing items: one switch fills the Zombix and Adrenaline both characters carry.
-            let meds = l.save.meds(who);
-            let (head, _) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 34.0), Sense::hover());
-            pill_icon(ui.painter(), head.left_bottom() + vec2(21.0, -17.0), GREEN);
-            ui.painter().text(head.left_bottom() + vec2(40.0, -8.0), Align2::LEFT_BOTTOM, "Healing items", semi(13.5), white(190));
-            if meds.is_empty() {
-                let (row, _) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 30.0), Sense::hover());
-                ui.painter().text(
-                    row.left_center() + vec2(12.0, 0.0),
-                    Align2::LEFT_CENTER,
-                    "No Zombix or Adrenaline carried. Carry one in the game first.",
-                    body(12.0),
-                    white(110),
-                );
-            }
-            let on = l.edits.meds;
-            for (name, have) in meds.iter() {
-                let (row, _) = ui.allocate_exact_size(vec2(ui.available_width() - 12.0, 42.0), Sense::hover());
-                let rp = ui.painter().clone();
-                let full = (*have).max(MEDS_FULL);
-                rp.text(pos2(row.left() + 12.0, row.center().y - 8.0), Align2::LEFT_CENTER, *name, semi(14.0), if on && *have < MEDS_FULL { ORANGE } else { TEXT });
-                let about = if on && *have < MEDS_FULL { format!("{have} now, {full} after saving") } else { format!("{have} carried") };
-                rp.text(pos2(row.left() + 12.0, row.center().y + 10.0), Align2::LEFT_CENTER, about, body(11.5), white(110));
-                rp.text(
-                    pos2(row.right() - 12.0, row.center().y),
-                    Align2::RIGHT_CENTER,
-                    if on { format!("{full}") } else { format!("{have}") },
-                    semi(15.0),
-                    if on && *have < MEDS_FULL { ORANGE } else { white(170) },
-                );
+            });
+        }
+    });
+    // Healing items below: a pill per item carried, its icon with the amount next to it.
+    let meds = l.save.meds(who);
+    let on = l.edits.meds;
+    let top = bar.bottom() + 18.0;
+    if top + 60.0 > ammo_card.bottom() {
+        return;
+    }
+    p.text(pos2(ax, top + 8.0), Align2::LEFT_CENTER, "Healing", semi(13.5), white(190));
+    if meds.is_empty() {
+        p.text(pos2(ax, top + 34.0), Align2::LEFT_CENTER, "None carried yet.", body(12.0), white(110));
+        return;
+    }
+    let mut x = ax;
+    for (name, have) in meds.iter() {
+        let after = if on { (*have).max(MEDS_FULL) } else { *have };
+        let raised = after > *have;
+        let label = if raised { format!("{have} → {after}") } else { after.to_string() };
+        let text = p.layout_no_wrap(label, semi(13.5), if raised { GREEN } else { TEXT });
+        let pill = Rect::from_min_size(pos2(x, top + 20.0), vec2(16.0 + 22.0 + 8.0 + text.size().x + 16.0, 34.0));
+        let resp = ui.interact(pill, Id::new(("med-pill", who, *name)), Sense::hover());
+        p.rect_filled(pill, Rounding::same(17.0), if raised { alpha(GREEN, 24) } else { white(8) });
+        p.rect_stroke(pill, Rounding::same(17.0), Stroke::new(1.0_f32, if raised { alpha(GREEN, 150) } else { white(30) }));
+        if let Some(tex) = state.med_icon(ui.ctx(), name) {
+            egui::Image::from_texture(&tex)
+                .tint(if raised { GREEN } else { white(225) })
+                .paint_at(ui, Rect::from_center_size(pos2(pill.left() + 16.0 + 11.0, pill.center().y), vec2(22.0, 22.0)));
+        }
+        p.galley(pos2(pill.left() + 16.0 + 22.0 + 8.0, pill.center().y - text.size().y / 2.0), text, TEXT);
+        resp.on_hover_text(if raised {
+            format!("{name}: {have} carried, {after} after saving.")
+        } else {
+            format!("{name}: {have} carried. The round pill button at the top fills both characters' meds to {MEDS_FULL}.")
+        });
+        x = pill.right() + 8.0;
+    }
+}
+
+/// The catalog of weapons to add for a character: every weapon of `crate::weapons::STOCK`, as
+/// picture cards. A card adds the weapon with its stock kit; its mods are chosen afterwards.
+fn weapon_catalog(ui: &mut Ui, rect: Rect, l: &mut Loaded, state: &mut Armory, who: usize) {
+    use crate::save::{joaat, NewWeapon};
+    use crate::weapons::STOCK;
+    let p = ui.painter().clone();
+    card(&p, rect);
+    let (x, w) = (rect.left() + 22.0, rect.width() - 44.0);
+    p.text(pos2(x, rect.top() + 30.0), Align2::LEFT_CENTER, format!("Add weapons for {}", CHARACTERS[who]), semi(18.0), TEXT);
+    // The cards start below the text, however many lines it wraps to.
+    let text_h = paragraph(
+        &p,
+        pos2(x, rect.top() + 48.0),
+        w - 320.0,
+        "Each weapon comes with its stock kit; choose its mods after adding it. TRIAL: not yet seen with exactly this kit in a save the game wrote.",
+        white(130),
+    );
+    let owned: Vec<u32> = l.save.weapons(who).iter().map(|w| w.spec).collect();
+    let queued = |l: &Loaded, spec: u32| l.edits.new_weapons.iter().position(|n| n.character == who && n.spec == spec);
+    let open: Vec<u32> = STOCK.iter().map(|s| joaat(s.0)).filter(|&spec| l.save.can_add_weapon(who, spec) && queued(l, spec).is_none()).collect();
+    let done = Rect::from_min_size(pos2(rect.right() - 22.0 - 100.0, rect.top() + 12.0), vec2(100.0, 38.0));
+    let all = Rect::from_min_size(pos2(done.left() - 10.0 - 140.0, rect.top() + 12.0), vec2(140.0, 38.0));
+    if button(ui, Id::new(("weapon-catalog-all", who)), all, &format!("Add all ({})", open.len()), Kind::Secondary, !open.is_empty()) {
+        for spec in &open {
+            l.edits.new_weapons.push(NewWeapon { character: who, spec: *spec, mods: Vec::new() });
+        }
+    }
+    if button(ui, Id::new(("weapon-catalog-done", who)), done, "Done", Kind::Primary, true) {
+        state.catalog = false;
+    }
+    let grid = Rect::from_min_max(pos2(x, (rect.top() + 96.0).max(rect.top() + 48.0 + text_h + 16.0)), pos2(rect.right() - 12.0, rect.bottom() - 12.0));
+    let card_w = 196.0;
+    let columns = (((grid.width() - 12.0) + 12.0) / (card_w + 12.0)).floor().max(1.0) as usize;
+    let mut toggle: Option<u32> = None;
+    ui.allocate_new_ui(egui::UiBuilder::new().max_rect(grid), |ui| {
+        egui::ScrollArea::vertical().id_salt(("weapon-catalog", who)).auto_shrink([false, false]).show(ui, |ui| {
+            for chunk in STOCK.chunks(columns) {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(12.0, 12.0);
+                    for s in chunk {
+                        let spec = joaat(s.0);
+                        let have = owned.contains(&spec);
+                        let added = queued(l, spec).is_some();
+                        let can = l.save.can_add_weapon(who, spec);
+                        let (cell, resp) = ui.allocate_exact_size(vec2(card_w, 158.0), if have || !can && !added { Sense::hover() } else { Sense::click() });
+                        let resp = if have || !can && !added { resp } else { resp.on_hover_cursor(CursorIcon::PointingHand) };
+                        let hov = ui.ctx().animate_bool(Id::new(("weapon-card", who, spec)), resp.hovered() && !have);
+                        let accent = if added {
+                            GREEN
+                        } else if s.4 {
+                            ORANGE
+                        } else {
+                            PURPLE
+                        };
+                        let cp = ui.painter().clone();
+                        cp.rect_filled(cell, Rounding::same(14.0), mix(SURFACE_HI, white(20), hov * 0.5));
+                        cp.rect_stroke(cell, Rounding::same(14.0), Stroke::new(1.0_f32, if added { alpha(GREEN, 200) } else { mix(white(22), accent, hov) }));
+                        let pic = Rect::from_min_size(cell.left_top(), vec2(card_w, 100.0));
+                        let top = Rounding { nw: 14.0, ne: 14.0, sw: 0.0, se: 0.0 };
+                        weapon_picture(ui, pic, state.picture(ui.ctx(), Some(s.0)).as_ref(), accent, top, true);
+                        // The card's edge again, over the picture, so hover and "added" still show all round.
+                        cp.rect_stroke(cell, Rounding::same(14.0), Stroke::new(1.0_f32, if added { alpha(GREEN, 200) } else { mix(white(22), accent, hov) }));
+                        let name = weapon_entry(spec).map_or(s.0, |e| e.1);
+                        let title = cp.layout_no_wrap(name.to_string(), semi(13.5), if have { white(120) } else { TEXT });
+                        clipped(&cp, cell.shrink(8.0)).galley(pos2(cell.left() + 10.0, pic.bottom() + 8.0), title, TEXT);
+                        let status = if have {
+                            "Already owned"
+                        } else if added {
+                            "Added  ·  click to remove"
+                        } else if !can {
+                            "Cannot be added here"
+                        } else {
+                            crate::weapons::kind(s.0).0
+                        };
+                        cp.text(pos2(cell.left() + 10.0, cell.bottom() - 16.0), Align2::LEFT_CENTER, status, body(11.5), if added { GREEN } else { white(115) });
+                        if added {
+                            badge(&cp, pos2(pic.right() - 6.0, pic.top() + 14.0), "ADDED", GREEN);
+                        } else if !s.4 && !have {
+                            badge(&cp, pos2(pic.right() - 6.0, pic.top() + 14.0), "TRIAL", PURPLE);
+                        }
+                        if resp.clicked() && !have {
+                            toggle = Some(spec);
+                        }
+                    }
+                });
+                ui.add_space(12.0);
             }
         });
     });
+    if let Some(spec) = toggle {
+        match queued(l, spec) {
+            Some(k) => {
+                l.edits.new_weapons.remove(k);
+                state.adding = None;
+            }
+            None if l.save.can_add_weapon(who, spec) => l.edits.new_weapons.push(NewWeapon { character: who, spec, mods: Vec::new() }),
+            None => {}
+        }
+    }
 }
 
 /// What the Garage screen remembers between frames.
@@ -3184,7 +4186,7 @@ fn catalog(ui: &mut Ui, l: &mut Loaded, state: &mut Garage, room: usize) {
             .filter(|m| match (police, classes.is_empty()) {
                 // Police: the vehicles that are police as they come, and every car with a police
                 // conversion.
-                (true, _) => m.police_built() || !l.save.looks(m.hash).is_empty(),
+                (true, _) => m.police_built() || l.save.looks(m.hash).iter().any(|look| look.0.service().is_some()),
                 (false, true) => m.class != "Police",
                 (false, false) => classes.contains(&m.class),
             })
@@ -3238,11 +4240,11 @@ fn catalog(ui: &mut Ui, l: &mut Loaded, state: &mut Garage, room: usize) {
                         }
                         let shown = if build.is_some() { format!("{} (police)", m.name) } else { m.name.to_string() };
                         let title = rp.layout_no_wrap(shown, semi(14.0), TEXT);
-                        rp.with_clip_rect(card.shrink2(vec2(12.0, 0.0))).galley(pos2(card.left() + 12.0, photo.bottom() + 9.0), title, TEXT);
+                        clipped(&rp, card.shrink2(vec2(12.0, 0.0))).galley(pos2(card.left() + 12.0, photo.bottom() + 9.0), title, TEXT);
                         // A shared car that is one of the game's special versions says which, in place of its class.
                         let named = if police { m.name.to_string() } else { crate::save::new_vehicle_name(&crate::save::NewVehicle { model: m.hash, look: None, saved: None }) };
                         let under = rp.layout_no_wrap(if named != m.name { named } else { m.class.to_string() }, body(12.0), white(120));
-                        rp.with_clip_rect(card.with_max_x(card.right() - 84.0)).galley(pos2(card.left() + 12.0, card.bottom() - 17.0 - under.size().y / 2.0), under, white(120));
+                        clipped(&rp, card.with_max_x(card.right() - 84.0)).galley(pos2(card.left() + 12.0, card.bottom() - 17.0 - under.size().y / 2.0), under, white(120));
                         // Special versions of this model open in a list of their own.
                         let mut on_look = false;
                         let special = if police { 0 } else { l.save.looks(m.hash).len() };
@@ -3250,7 +4252,9 @@ fn catalog(ui: &mut Ui, l: &mut Loaded, state: &mut Garage, room: usize) {
                             let text = rp.layout_no_wrap(format!("{special} special"), semi(11.5), TEXT);
                             let pill = Rect::from_min_size(pos2(card.right() - 10.0 - text.size().x - 16.0, card.bottom() - 29.0), vec2(text.size().x + 16.0, 24.0));
                             let pr = ui.interact(pill, id.with("versions"), Sense::click()).on_hover_cursor(CursorIcon::PointingHand).on_hover_text(
-                                if crate::save::police_known(m.hash) {
+                                if crate::builds::specials(m.hash).next().is_some() {
+                                    "Special versions of this vehicle can be built: one of the game's own special versions, read from a save, and any police version."
+                                } else if crate::save::police_known(m.hash) {
                                     "Special versions of this vehicle can be built: the game's own police build of it, in the markings of each department."
                                 } else {
                                     "A special version of this vehicle can be built: its police conversion."
@@ -3456,9 +4460,9 @@ fn extra_vehicle(ui: &mut Ui, p: &Painter, detail: Rect, l: &mut Loaded, state: 
                 };
                 let right = row.right() - if tag.is_empty() { 12.0 } else { 86.0 };
                 let title = rp.layout_no_wrap(name.clone(), semi(14.0), TEXT);
-                rp.with_clip_rect(row.with_max_x(right)).galley(pos2(row.left() + 40.0, row.center().y - 17.0), title, TEXT);
+                clipped(&rp, row.with_max_x(right)).galley(pos2(row.left() + 40.0, row.center().y - 17.0), title, TEXT);
                 let about = rp.layout_no_wrap(text.clone(), body(11.5), white(120));
-                rp.with_clip_rect(row.with_max_x(right)).galley(pos2(row.left() + 40.0, row.center().y + 3.0), about, white(120));
+                clipped(&rp, row.with_max_x(right)).galley(pos2(row.left() + 40.0, row.center().y + 3.0), about, white(120));
                 if !tag.is_empty() {
                     badge(&rp, pos2(row.right() - 12.0, row.center().y), tag, if on { GREEN } else { CYAN });
                 }
@@ -3494,7 +4498,7 @@ fn load_donor(path: &Path) -> Donor {
             return Err(problem);
         }
         let raw = std::fs::read(path).map_err(|e| format!("Could not read {}: {e}", file_name(path)))?;
-        let save = Save::parse(codec::decrypt(&raw)?.jsav)?;
+        let save = Save::parse(open_save(path, &raw)?.jsav)?;
         let builds = save.saved_builds()?;
         let left_out = save.vehicles().len().saturating_sub(builds.len());
         Ok((builds.into_iter().map(std::sync::Arc::new).collect(), left_out))
@@ -3558,9 +4562,9 @@ fn donor_list(ui: &mut Ui, p: &Painter, l: &mut Loaded, state: &mut Garage, room
                 let x = thumb.right() + 16.0;
                 let text_right = row.right() - 150.0;
                 let title = rp.layout_no_wrap(build.name(), semi(15.0), TEXT);
-                rp.with_clip_rect(row.with_max_x(text_right)).galley(pos2(x, row.top() + 14.0), title, TEXT);
+                clipped(&rp, row.with_max_x(text_right)).galley(pos2(x, row.top() + 14.0), title, TEXT);
                 let line = rp.layout_no_wrap(build.about(), body(12.5), white(130));
-                rp.with_clip_rect(row.with_max_x(text_right)).galley(pos2(x, row.top() + 40.0), line, white(130));
+                clipped(&rp, row.with_max_x(text_right)).galley(pos2(x, row.top() + 40.0), line, white(130));
                 if !free && !added {
                     rp.rect_filled(row, Rounding::same(12.0), Color32::from_black_alpha(110));
                 }
@@ -3643,9 +4647,9 @@ fn versions(ui: &mut Ui, p: &Painter, l: &mut Loaded, state: &mut Garage, hash: 
                 };
                 let text_right = row.right() - 150.0;
                 let title = rp.layout_no_wrap(name.clone(), semi(15.0), TEXT);
-                rp.with_clip_rect(row.with_max_x(text_right)).galley(pos2(x, row.top() + 12.0), title, TEXT);
+                clipped(&rp, row.with_max_x(text_right)).galley(pos2(x, row.top() + 12.0), title, TEXT);
                 let about = rp.layout(text.clone(), body(12.5), white(130), text_right - x);
-                rp.with_clip_rect(Rect::from_min_max(pos2(x, row.top() + 34.0), pos2(text_right, row.bottom() - 6.0))).galley(pos2(x, row.top() + 34.0), about, white(130));
+                clipped(&rp, Rect::from_min_max(pos2(x, row.top() + 34.0), pos2(text_right, row.bottom() - 6.0))).galley(pos2(x, row.top() + 34.0), about, white(130));
                 if !kind.is_empty() {
                     badge(&rp, pos2(row.right() - 14.0, row.top() + 20.0), kind, tone);
                 }
@@ -3765,7 +4769,7 @@ fn garage(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, state: &mut G
                 let title = rp.layout_no_wrap(name, semi(14.5), TEXT);
                 // Orange car: stored in a garage. Blue car: in use.
                 car_shape(&rp, pos2(x + 10.0, row.center().y - 9.0), 0.72, accent, if chosen { SURFACE_HI } else { SURFACE });
-                rp.with_clip_rect(row.with_max_x(row.right() - 96.0)).galley(pos2(x + 27.0, row.center().y - 18.0), title, TEXT);
+                clipped(&rp, row.with_max_x(row.right() - 96.0)).galley(pos2(x + 27.0, row.center().y - 18.0), title, TEXT);
                 let status = format!("{class}  ·  {}", if leaving { "Will be removed" } else { info.garage_status() });
                 rp.text(pos2(x, row.center().y + 11.0), Align2::LEFT_CENTER, status, body(12.0), if leaving { alpha(RED, 220) } else { white(120) });
                 if leaving {
@@ -3830,7 +4834,7 @@ fn garage(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, state: &mut G
                 let x = thumb.right() + 14.0;
                 let title = rp.layout_no_wrap(name.clone(), semi(14.5), TEXT);
                 car_shape(&rp, pos2(x + 10.0, row.center().y - 9.0), 0.72, accent, if chosen { SURFACE_HI } else { SURFACE });
-                rp.with_clip_rect(row.with_max_x(row.right() - if new { 76.0 } else { 136.0 })).galley(pos2(x + 27.0, row.center().y - 18.0), title, TEXT);
+                clipped(&rp, row.with_max_x(row.right() - if new { 76.0 } else { 136.0 })).galley(pos2(x + 27.0, row.center().y - 18.0), title, TEXT);
                 let status = format!(
                     "{class}  ·  {}",
                     if leaving {

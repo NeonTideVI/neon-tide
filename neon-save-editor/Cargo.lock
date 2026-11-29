@@ -1549,7 +1549,7 @@ dependencies = [
 
 [[package]]
 name = "neon-save-editor"
-version = "0.5.15"
+version = "0.5.16"
 dependencies = [
  "aes",
  "ctr",
