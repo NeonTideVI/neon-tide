@@ -1,0 +1,74 @@
+Weapon pictures for the Armory screen
+=====================================
+
+Put one picture per weapon in this folder, named after the weapon id below, as .png or .jpg.
+Example: pistol_service_default.png for the Duke 1922. Pictures are fitted inside the frame, so any
+size works; around 800 pixels wide is plenty, on a dark or transparent background.
+
+Only use pictures whose licence allows it, and list each one with its source and licence in
+_credits.txt in this folder (see ../vehicles/_credits.txt for the layout).
+
+In the catalog = the weapon can be added from the Armory.
+
+Weapon                            File name                               In the catalog
+AdB FRA                           autorifle_battle_default.png            yes
+AdB M350                          heavy_combatmg_default.png              yes
+Aluminum Bat                      melee_bat_metal.png                     
+Baseball Bat                      melee_bat_default.png                   
+Baton                             melee_baton_default.png                 
+Binoculars                        tool_binoculars_hightech.png            
+Bushcraft Knife                   melee_knife_fixed.png                   yes
+BZI Vatra                         smg_heavy_default.png                   yes
+Compact Grenade Launcher          launched_compactgl_default.png          
+Deever Tech DSG                   smg_tactical_default.png                yes
+Diving Knife                      melee_knife_diver.png                   yes
+Duke 1922                         pistol_service_default.png              yes
+Duke 556                          autorifle_carbine_default.png           yes
+Duke Mustang .357                 revolver_magnum_default.png             yes
+EDC Knife                         melee_knife_edc.png                     yes
+Fairview Kalinga .50              pistol_fiftycal_default.png             
+Fishing Rod                       sports_fishingrod_default.png           
+Flash Grenade                     thrown_flashbang_default.png            
+Flashlight                        tool_flashlight_default.png             
+Fortune & Son Gorse 425           shotgun_pumpaction_short.png            
+Fortune & Son Laird 350           sniper_country_default.png              yes
+Fortune & Son Moreland 850        shotgun_pumpaction_default.png          
+Frag Grenade                      thrown_grenade_default.png              
+Girardi AZ1200                    shotgun_semiauto_default.png            yes
+Girardi ES9                       pistol_military_default.png             yes
+Girardi ES9 Burst                 pistol_military_burst.png               
+Girardi Super400                  shotgun_combat_default.png              yes
+Girardi Verro                     shotgun_semiauto_short.png              
+Golf Club                         melee_golfclub_default.png              
+Goodwin LMG 6                     heavy_gpmg_default.png                  
+Grenade Launcher                  launched_grenade_default.png            
+Hawk & Little .38                 revolver_civilian_default.png           yes
+Hawk & Little Mediator            tacrifle_carbine_default.png            yes
+Hawk & Little Morgan              revolver_long_default.png               yes
+Homing Launcher                   launched_rpg_homing.png                 
+Hunting Knife                     melee_knife_default.png                 yes
+Klose K17                         pistol_polymer_default.png              yes
+Kozlov Hind                       autorifle_assault_short.png             
+Kozlov KZ-59                      autorifle_assault_default.png           yes
+Mason & Keen Longshot             shotgun_double_default.png              yes
+Mason & Keen Shortstraw           shotgun_double_short.png                
+Molotov                           thrown_molotov_default.png              
+Pool Cue                          melee_poolcue_default.png               
+RPG                               launched_rpg_default.png                
+Schlamm DRX                       pistol_tactical_default.png             yes
+Schlamm DW-9                      smg_combatpdw_default.png               yes
+Scorpio Nipper .38                pistol_civilian_default.png             yes
+Shrewsbury Drifter                shotgun_sbs_default.png                 yes
+Shrewsbury Hobo                   shotgun_sbs_short.png                   
+Shrewsbury SM-69                  sniper_hunter_default.png               yes
+Speargun                          launched_speargun_default.png           
+Sticky Bomb                       thrown_bomb_default.png                 
+Unarmed                           unarmed_default.png                     
+Vom Feuer VF-G1                   autorifle_special_default.png           yes
+Vom Feuer VF5                     smg_compact_default.png                 yes
+Vom Feuer VF5C                    smg_compact_short.png                   
+Wortham W-10                      smg_micro_default.png                   yes
+Wortham W-14                      tacrifle_hunting_default.png            yes
+Wortham W-22                      tacrifle_sporting_default.png           
+Wortham WCR1                      revolver_compact_default.png            yes
+Zhang Wu Type 9                   smg_machine_default.png                 yes

@@ -90,6 +90,10 @@ not seen often. That message is about the missing signature, not about a detecti
   `LICENSE.txt`. The source code is at <https://github.com/NeonTideVI/neon-tide>.
 - Vehicle pictures: most from the GTA Wiki (<https://gta.wiki>), CC BY-NC-SA 3.0; the rest from the
   sources listed per picture in `VEHICLE-PICTURE-CREDITS.txt`.
+- Weapon pictures: GTABase.com (<https://www.gtabase.com>), used with their permission for Neon
+  Tide; each picture carries their credit. Not under the GPL. See `WEAPON-PICTURE-CREDITS.txt`.
+- Ammunition icons: game-icons.net (<https://game-icons.net>), CC BY 3.0; authors per icon in
+  `ICON-CREDITS.txt`.
 - Police paint jobs: their ids as listed by GTA VI Explorer (<https://six.mics.dev>); which
   department each belongs to is worked out from the GTA Wiki's pictures and descriptions.
 - Open-source libraries and data: see `THIRD-PARTY-LICENSES.txt`.

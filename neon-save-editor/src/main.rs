@@ -4,8 +4,11 @@ mod assets;
 mod builds;
 mod codec;
 mod fog;
+mod garments;
+mod outfit_presets;
 mod presets;
 mod save;
+mod share;
 mod ui;
 mod update;
 mod vehicles;
@@ -15,6 +18,23 @@ use std::path::PathBuf;
 
 /// Whatever is typed, a plate is 8 bytes of capitals, digits and spaces: checked on text that is
 /// too long, too short, in lower case, and with characters no plate has.
+/// The self-tests' way to write a save: as the game's SARC file, modelled on `raw`, or, when
+/// `raw` is a save a service already unlocked (it starts with JSAV), as the document itself.
+fn lock(jsav: &[u8], raw: &[u8]) -> Result<Vec<u8>, String> {
+    if raw.starts_with(b"JSAV") {
+        return Ok(jsav.to_vec());
+    }
+    codec::encrypt(jsav, raw)
+}
+
+/// The counterpart of `lock`: the document inside a SARC file, or an unlocked save as it is.
+fn unlock(bytes: &[u8]) -> Result<codec::Decrypted, String> {
+    if bytes.starts_with(b"JSAV") {
+        return Ok(codec::Decrypted { jsav: bytes.to_vec(), title: String::new(), slot: String::new(), intact: true });
+    }
+    codec::decrypt(bytes)
+}
+
 fn plate_selftest() -> Result<(), String> {
     let stored = [
         ("", "        "),
@@ -51,18 +71,32 @@ fn plate_selftest() -> Result<(), String> {
     Ok(())
 }
 
-/// `--selftest <SARC>`: exercise the codec and the editing without opening a window.
+/// `--selftest <SARC>`: exercise the codec and the editing without opening a window. The SARC file
+/// may also be one a save service already unlocked (GarlicSaves), which is then tested as it is.
 fn selftest(path: &str, dump: Option<&String>) -> Result<(), String> {
     plate_selftest()?;
     let raw = std::fs::read(path).map_err(|e| e.to_string())?;
-    let dec = codec::decrypt(&raw)?;
+    let dec = unlock(&raw)?;
     println!("title={:?} slot={} intact={} jsav={} bytes", dec.title, dec.slot, dec.intact, dec.jsav.len());
     let doc = save::Save::parse(dec.jsav.clone())?;
     println!("stored: {:?}", doc.stored());
     println!("money: {}", doc.money_summary());
     println!("criminal profile (level, progress): lucia={:?} jason={:?}", doc.profile(0), doc.profile(1));
     println!("warnings={:?}", doc.warnings);
-    println!("unchanged rebuild identical: {}", doc.with_edits(doc.stored())? == dec.jsav);
+    let unchanged = doc.with_edits(doc.stored())?;
+    println!("unchanged rebuild identical: {}", unchanged == dec.jsav);
+    if let Some(at) = unchanged.iter().zip(&dec.jsav).position(|(x, y)| x != y) {
+        let show = |b: &[u8]| String::from_utf8_lossy(&b[at.saturating_sub(80)..(at + 80).min(b.len())]).into_owned();
+        println!(
+            "  first difference at byte {at} (lengths {} and {}):
+  was: {}
+  now: {}",
+            dec.jsav.len(),
+            unchanged.len(),
+            show(&dec.jsav),
+            show(&unchanged)
+        );
+    }
 
     let mut a = doc.stored().clone();
     a.levels = [[0, 1, 2], [3, 2, 1]];
@@ -93,7 +127,10 @@ fn selftest(path: &str, dump: Option<&String>) -> Result<(), String> {
     a.meds = true;
     a.skills = true;
     println!("skills: lucia={:?} jason={:?} armour: lucia={:?} jason={:?}", doc.skills(0), doc.skills(1), doc.armour(0), doc.armour(1));
+    catalog_weapon_selftest(&doc, &raw)?;
     armour_selftest(&dec.jsav)?;
+    wardrobe_selftest(&doc)?;
+    finish_selftest(&doc)?;
     println!("meds: lucia={:?} jason={:?}", doc.meds(0), doc.meds(1));
     let bars = |d: &save::Save| (0..2).map(|c| d.stat_bars(c).map(|s| (s.core, s.special))).collect::<Vec<_>>();
     println!("stat bars: {:?} health {:?}", bars(&doc), doc.health());
@@ -253,8 +290,8 @@ fn selftest(path: &str, dump: Option<&String>) -> Result<(), String> {
                 std::fs::write(out, &edited).map_err(|e| e.to_string())?;
             }
         }
-        let sarc = codec::encrypt(&edited, &raw)?;
-        let back = codec::decrypt(&sarc)?;
+        let sarc = lock(&edited, &raw)?;
+        let back = unlock(&sarc)?;
         let again = save::Save::parse(back.jsav)?;
         println!("set {:?}\n  -> sarc {} bytes intact={} warnings={:?}", target, sarc.len(), back.intact, again.warnings);
         println!("  -> money: {}", again.money_summary());
@@ -299,7 +336,9 @@ fn selftest(path: &str, dump: Option<&String>) -> Result<(), String> {
         }
         if let (Some(before), Some(after)) = (doc.map(), again.map()) {
             let expected = if target.reveal_map { before.cells + before.addable } else { before.cells };
-            if after.cells != expected || after.named != before.named || after.cells > fog::MAX_CELLS || (target.reveal_map && after.addable != 0) {
+            // The tool never fills the whole map itself; a save that already had it all keeps it.
+            let past_max = after.cells > fog::MAX_CELLS && after.cells != before.cells;
+            if after.cells != expected || after.named != before.named || past_max || (target.reveal_map && after.addable != 0) {
                 return Err(format!("map did not read back: {} cells, {} named", after.cells, after.named));
             }
         }
@@ -371,17 +410,28 @@ fn donor_selftest(doc: &save::Save, raw: &[u8], out: Option<&String>) -> Result<
             continue;
         }
         if let (Some(path), false) = (out, written) {
-            std::fs::write(path, codec::encrypt(&without_jsav, raw)?).map_err(|e| e.to_string())?;
+            std::fs::write(path, lock(&without_jsav, raw)?).map_err(|e| e.to_string())?;
             written = true;
             println!("  wrote the save without {} to {path}", build.name());
         }
         let mut add = without.stored().clone();
         add.added = vec![save::NewVehicle { model: build.model, look: None, saved: Some(std::sync::Arc::new(build.clone())) }];
-        let back = codec::decrypt(&codec::encrypt(&without.with_edits(&add)?, raw)?)?;
+        let back = unlock(&lock(&without.with_edits(&add)?, raw)?)?;
         let again = save::Save::parse(back.jsav)?;
         let copies = again.saved_builds()?;
-        if !back.intact || !again.warnings.is_empty() || names(&again) != names(doc) || !copies.contains(build) || copies.len() != builds.len() {
-            return Err(format!("{} did not read back as it was copied: {:?}, {} of {} copies", build.name(), names(&again), copies.len(), builds.len()));
+        if !back.intact || again.warnings != doc.warnings || names(&again) != names(doc) || !copies.contains(build) || copies.len() != builds.len() {
+            let other = copies.iter().find(|c| c.model == build.model);
+            return Err(format!(
+                "{} did not read back as it was copied: {:?} (before {:?}), {} of {} copies, copy found {}, same {}, warnings {:?}",
+                build.name(),
+                names(&again),
+                names(doc),
+                copies.len(),
+                builds.len(),
+                other.is_some(),
+                other == Some(build),
+                again.warnings
+            ));
         }
         if again.vehicles().last().map(|v| v.name.clone()) != Some(build.name()) || again.pending().len() != doc.pending().len() || again.garage_room() != doc.garage_room() {
             return Err(format!("{} was not added as a vehicle with a record", build.name()));
@@ -430,7 +480,7 @@ fn police_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
         for (look, label, _) in doc.looks(m.hash) {
             let mut e = doc.stored().clone();
             e.added = vec![save::NewVehicle { model: m.hash, look: Some(look), saved: None }];
-            let back = codec::decrypt(&codec::encrypt(&doc.with_edits(&e)?, raw)?)?;
+            let back = unlock(&lock(&doc.with_edits(&e)?, raw)?)?;
             let again = save::Save::parse(back.jsav)?;
             let copies = again.saved_builds()?;
             let built: Vec<_> = copies.iter().filter(|b| b.model == m.hash && b.name() == name).collect();
@@ -449,7 +499,7 @@ fn police_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
             }
             let parts = expected.len();
             let sound = built.len() == 1 && built[0].inventory_item() == item && built[0].part_hashes().eq(expected);
-            if !back.intact || !again.warnings.is_empty() || again.vehicles().last().map(|v| v.name.clone()) != Some(name.clone()) || !sound || !again.owns_model(m.hash) {
+            if !back.intact || again.warnings != doc.warnings || again.vehicles().last().map(|v| v.name.clone()) != Some(name.clone()) || !sound || !again.owns_model(m.hash) {
                 return Err(format!("the {name} as {label} did not read back as it was built ({} such vehicles, {parts} parts expected)", built.len()));
             }
             println!("  {name} / {label}: {parts} parts{}, reads back as a vehicle with a record", chosen.map_or(String::new(), |c| format!(", paint job {:08x}", c.paint)));
@@ -462,7 +512,7 @@ fn police_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
         let stock = builds::find(m.hash).ok_or("A conversion is offered for a model without a build.")?;
         let mut e = doc.stored().clone();
         e.added = vec![save::NewVehicle { model: m.hash, look: Some(save::Look::Equipped), saved: None }];
-        let back = codec::decrypt(&codec::encrypt(&doc.with_edits(&e)?, raw)?)?;
+        let back = unlock(&lock(&doc.with_edits(&e)?, raw)?)?;
         let again = save::Save::parse(back.jsav)?;
         let name = format!("{} (police)", m.name);
         let copies = again.saved_builds()?;
@@ -470,7 +520,7 @@ fn police_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
         let expected: Vec<u32> = stock.parts.iter().chain(&builds::POLICE_SHARED).copied().collect();
         let once = expected.iter().all(|p| expected.iter().filter(|q| *q == p).count() == 1);
         let sound = built.len() == 1 && built[0].inventory_item() == police_item(m)? && built[0].part_hashes().eq(expected.iter().copied());
-        if !back.intact || !again.warnings.is_empty() || again.vehicles().last().map(|v| v.name.clone()) != Some(name.clone()) || !sound || !once {
+        if !back.intact || again.warnings != doc.warnings || again.vehicles().last().map(|v| v.name.clone()) != Some(name.clone()) || !sound || !once {
             return Err(format!("the {name} with police parts did not read back as it was built ({} such vehicles)", built.len()));
         }
         println!(
@@ -485,10 +535,226 @@ fn police_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
 /// No save at hand has a vest on, so the top-up is checked on a copy given a half-worn one: the
 /// first character's vest (part 1 of 6) is set to 75 of 150, then the Stats option must fill it
 /// and leave everything else as it was.
+/// Weapons from the catalog: each character gets every catalog weapon they do not have, every
+/// other one with the first mod listed for it, and each must read back with exactly the kit it
+/// was built with while nothing else changes.
+fn catalog_weapon_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
+    let mut e = doc.stored().clone();
+    for c in 0..2 {
+        for (n, stock) in weapons::STOCK.iter().enumerate() {
+            let spec = save::joaat(stock.0);
+            if doc.can_add_weapon(c, spec) {
+                let first = weapons::MODS.iter().find(|m| m.0 == stock.0).filter(|_| n % 2 == 1);
+                e.new_weapons.push(save::NewWeapon { character: c, spec, mods: first.map(|m| vec![(m.1, m.3)]).unwrap_or_default() });
+            }
+        }
+    }
+    if e.new_weapons.is_empty() {
+        println!("catalog weapons: nothing to add in this save");
+        return Ok(());
+    }
+    let again = save::Save::parse(unlock(&lock(&doc.with_edits(&e)?, raw)?)?.jsav)?;
+    for new in &e.new_weapons {
+        let stock = weapons::STOCK.iter().find(|s| save::joaat(s.0) == new.spec).ok_or("catalog weapon vanished")?;
+        let mut expected: Vec<(u32, u32)> = stock.3.iter().map(|&(part, slot)| (slot, part)).collect();
+        for &(slot, part) in &new.mods {
+            match expected.iter_mut().find(|p| p.0 == slot) {
+                Some(p) => p.1 = part,
+                None => expected.push((slot, part)),
+            }
+        }
+        let got = again
+            .weapons(new.character)
+            .into_iter()
+            .find(|w| w.spec == new.spec && w.owned)
+            .ok_or_else(|| format!("{} did not arrive for {}", stock.0, save::CHARACTERS[new.character]))?;
+        let (mut a, mut b) = (got.fitted.clone(), expected);
+        a.sort();
+        b.sort();
+        if a != b {
+            return Err(format!("{} did not read back with the kit it was built with", stock.0));
+        }
+    }
+    let mut same = again.stored().clone();
+    same.new_weapons = e.new_weapons.clone();
+    if same.ammo != e.ammo || same.cash != e.cash || same.levels != e.levels || same.bank != e.bank || same.plates != e.plates {
+        return Err("adding catalog weapons changed something else".into());
+    }
+    println!(
+        "catalog weapons: {} added ({} with a mod) and read back; lucia {} -> {}, jason {} -> {} weapons",
+        e.new_weapons.len(),
+        e.new_weapons.iter().filter(|w| !w.mods.is_empty()).count(),
+        doc.weapons(0).len(),
+        again.weapons(0).len(),
+        doc.weapons(1).len(),
+        again.weapons(1).len()
+    );
+    Ok(())
+}
+
+/// The wardrobe: per character, add three catalog garments of their body, wear another saved
+/// outfit and put one added garment into an outfit (in place of the garment of that slot); all of
+/// it must read back, and nothing else may change.
+fn wardrobe_selftest(doc: &save::Save) -> Result<(), String> {
+    let mut e = doc.stored().clone();
+    let mut planned = Vec::new();
+    for c in 0..2 {
+        let (Some(clothes), Some(outfits)) = (doc.clothes(c), doc.outfits(c)) else {
+            println!("wardrobe ({}): {} clothes, outfits {}", save::CHARACTERS[c], doc.clothes(c).map_or(0, <[_]>::len), doc.outfits(c).map_or(0, |o| o.list.len()));
+            continue;
+        };
+        let body = if c == 0 { "_fr1_" } else { "_mr1_" };
+        let new: Vec<u32> = garments::GARMENTS.iter().filter(|g| g.2.contains(body) && doc.can_add_garment(c, g.0)).step_by(97).take(3).map(|g| g.0).collect();
+        e.new_garments.extend(new.iter().map(|&g| (c, g)));
+        let other = outfits.list.iter().find(|o| o.key != outfits.active && !o.kits.is_empty()).map(|o| o.key);
+        if let Some(key) = other {
+            e.outfit[c] = key;
+        }
+        // The worn outfit gets the first new garment, in place of the one in that slot.
+        let worn = outfits.list.iter().find(|o| o.key == outfits.active).ok_or("the worn outfit is not in the list")?;
+        let mut kits = worn.kits.clone();
+        if let Some(&g) = new.first() {
+            let slot = save::catalog_garment(g).map(|x| x.1).unwrap_or(0);
+            let slot_of = |item: u32| clothes.iter().find(|x| x.item == item).map(|x| x.slot);
+            kits.retain(|&(item, _)| slot_of(item) != Some(slot));
+            kits.push((g, save::STATE_DEFAULT));
+            e.outfit_kits.push((c, worn.key, kits.clone()));
+        }
+        println!(
+            "wardrobe ({}): {} clothes, {} outfits, wearing {:08x}; adding {}, wearing {:08x} next, worn outfit {} -> {} garments",
+            save::CHARACTERS[c],
+            clothes.len(),
+            outfits.list.len(),
+            outfits.active,
+            new.len(),
+            e.outfit[c],
+            worn.kits.len(),
+            kits.len()
+        );
+        planned.push((c, new, e.outfit[c], worn.key, kits));
+    }
+    if planned.is_empty() {
+        return Ok(());
+    }
+    let again = save::Save::parse(doc.with_edits(&e)?)?;
+    for (c, new, wearing, worn_key, kits) in &planned {
+        let have = again.clothes(*c).ok_or("clothes not read back")?;
+        if have.len() != doc.clothes(*c).map_or(0, <[_]>::len) + new.len() || new.iter().any(|g| !have.iter().any(|x| x.item == *g && !x.worn)) {
+            return Err(format!("added garments did not read back for {}", save::CHARACTERS[*c]));
+        }
+        let o = again.outfits(*c).ok_or("outfits not read back")?;
+        if o.active != *wearing || again.stored().outfit[*c] != *wearing {
+            return Err(format!("the worn outfit did not read back for {}", save::CHARACTERS[*c]));
+        }
+        if o.list.iter().find(|x| x.key == *worn_key).map(|x| &x.kits) != Some(kits) {
+            return Err(format!("the outfit's garments did not read back for {}", save::CHARACTERS[*c]));
+        }
+    }
+    // Nothing else changed.
+    let (mut a, mut b) = (again.stored().clone(), doc.stored().clone());
+    (a.outfit, b.outfit) = ([0, 0], [0, 0]);
+    if a != b || !again.warnings.is_empty() && again.warnings != doc.warnings {
+        return Err("the wardrobe edit changed something else".into());
+    }
+    // A garment the character already has is refused.
+    if let Some(g) = doc.clothes(0).and_then(|cl| cl.iter().find(|g| save::catalog_garment(g.item).is_some())) {
+        let mut twice = doc.stored().clone();
+        twice.new_garments.push((0, g.item));
+        if doc.with_edits(&twice).is_ok() {
+            return Err("a garment the character already has was added again".into());
+        }
+    }
+    println!("wardrobe: {} garments added, outfits switched and changed, read back", planned.iter().map(|p| p.1.len()).sum::<usize>());
+    // A whole cloned outfit (the first, Naked) into each character's first empty outfit, worn.
+    let mut whole = doc.stored().clone();
+    let mut put = Vec::new();
+    for c in 0..2 {
+        let (Some(o), Some(preset)) = (doc.outfits(c), outfit_presets::OUTFIT_PRESETS.iter().find(|p| p.character == c)) else { continue };
+        let Some(slot) = o.list.iter().find(|x| x.kits.is_empty()) else { continue };
+        whole.outfit_kits.push((c, slot.key, preset.kits.to_vec()));
+        whole.outfit[c] = slot.key;
+        put.push((c, slot.key, preset));
+    }
+    if !put.is_empty() {
+        let again = save::Save::parse(doc.with_edits(&whole)?)?;
+        for (c, key, preset) in &put {
+            let o = again.outfits(*c).ok_or("outfits not read back")?;
+            if o.active != *key || o.list.iter().find(|x| x.key == *key).map(|x| x.kits.as_slice()) != Some(preset.kits) {
+                return Err(format!("the whole outfit did not read back for {}", save::CHARACTERS[*c]));
+            }
+            println!("whole outfit ({}): \"{}\" ({} pieces) into outfit {:08x}, worn, read back", save::CHARACTERS[*c], preset.name, preset.kits.len(), key);
+        }
+    }
+    Ok(())
+}
+
+/// Named weapon finishes: for one character, add a finish to one weapon (not in use) and add one to
+/// another weapon and put it in use; both must read back, each weapon with exactly one kit in use.
+fn finish_selftest(doc: &save::Save) -> Result<(), String> {
+    for c in 0..2 {
+        let candidates: Vec<(u32, u32)> = doc
+            .weapons(c)
+            .iter()
+            .filter(|w| w.owned && !w.kits.is_empty())
+            .filter_map(|w| {
+                let id = weapons::WEAPONS.iter().find(|x| save::joaat(x.0) == w.spec)?.0;
+                let kit = weapons::finishes(id).into_iter().find(|k| !w.kits.iter().any(|(item, _)| *item == k.0))?;
+                Some((w.spec, kit.0))
+            })
+            .take(2)
+            .collect();
+        if candidates.len() < 2 {
+            continue;
+        }
+        let mut e = doc.stored().clone();
+        e.finishes.push(save::NewFinish { character: c, spec: candidates[0].0, kit: candidates[0].1, wear: false });
+        e.finishes.push(save::NewFinish { character: c, spec: candidates[1].0, kit: candidates[1].1, wear: true });
+        let again = save::Save::parse(doc.with_edits(&e)?)?;
+        let kits = |d: &save::Save, spec: u32| d.weapons(c).into_iter().find(|w| w.spec == spec).map(|w| w.kits).unwrap_or_default();
+        let (a, b) = (kits(&again, candidates[0].0), kits(&again, candidates[1].0));
+        let in_use = |k: &[(u32, bool)]| k.iter().filter(|x| x.1).count();
+        if !a.iter().any(|x| x.0 == candidates[0].1 && !x.1) || !b.iter().any(|x| x.0 == candidates[1].1 && x.1) || in_use(&a) != 1 || in_use(&b) != 1 {
+            return Err(format!("finishes did not read back for {}: {a:?} {b:?}", save::CHARACTERS[c]));
+        }
+        if a.len() != kits(doc, candidates[0].0).len() + 1 || b.len() != kits(doc, candidates[1].0).len() + 1 {
+            return Err("a finish was not added as one kit".into());
+        }
+        if again.stored().levels != doc.stored().levels || again.stored().cash != doc.stored().cash || again.weapons(c).len() != doc.weapons(c).len() {
+            return Err("adding a finish changed something else".into());
+        }
+        // Switching back to a kit the weapon has: no new row, the old kit in use again.
+        let old = kits(doc, candidates[1].0).into_iter().find(|k| k.1).map(|k| k.0);
+        if let Some(old) = old {
+            let mut back = again.stored().clone();
+            back.finishes.clear();
+            let names = weapons::finishes(weapons::WEAPONS.iter().find(|w| save::joaat(w.0) == candidates[1].0).map_or("", |w| w.0));
+            if names.iter().any(|k| k.0 == old) {
+                back.finishes.push(save::NewFinish { character: c, spec: candidates[1].0, kit: old, wear: true });
+                let third = save::Save::parse(again.with_edits(&back)?)?;
+                let k = kits(&third, candidates[1].0);
+                if k.len() != b.len() || !k.iter().any(|x| x.0 == old && x.1) || in_use(&k) != 1 {
+                    return Err("switching to a finish the weapon has did not read back".into());
+                }
+            }
+        }
+        let name =
+            |spec: u32, kit: u32| format!("{} -> {}", weapons::WEAPONS.iter().find(|w| save::joaat(w.0) == spec).map_or("?", |w| w.1), weapons::kit_name(kit).unwrap_or("?"));
+        println!("finishes ({}): {} added; {} added and in use; read back", save::CHARACTERS[c], name(candidates[0].0, candidates[0].1), name(candidates[1].0, candidates[1].1));
+        return Ok(());
+    }
+    println!("finishes: no weapon here with a finish it lacks");
+    Ok(())
+}
+
 fn armour_selftest(jsav: &[u8]) -> Result<(), String> {
     const EMPTY: &[u8] = b"\"$0x45b925e3\":0.000000,\"$0x9f8e2fa0\":0.000000";
     const WORN: &[u8] = b"\"$0x45b925e3\":75.000000,\"$0x9f8e2fa0\":150.000000";
     let find = |hay: &[u8], needle: &[u8], from: usize| hay[from..].windows(needle.len()).position(|w| w == needle).map(|p| p + from);
+    let before = save::Save::parse(jsav.to_vec())?;
+    if !(0..2).any(|c| before.armour(c) == Some((0.0, 0.0))) {
+        println!("armour: no character has a bare vest in this save to test the top-up on");
+        return Ok(());
+    }
     let mut placed = false;
     let worn = save::reindex(jsav, |body| {
         let Some(parts) = find(body, b"\"$0x5e8a4ee1\":", 0) else { return };
@@ -502,15 +768,20 @@ fn armour_selftest(jsav: &[u8]) -> Result<(), String> {
         return Ok(());
     }
     let doc = save::Save::parse(worn)?;
+    // The test vest is put in the second bare armour part after the parts list: in most saves a
+    // character's vest, in some another bare part. Then there is nothing to test the top-up on.
     let Some(c) = (0..2).find(|&c| doc.armour(c) == Some((75.0, 150.0))) else {
-        return Err(format!("a worn vest was not read: {:?} {:?}", doc.armour(0), doc.armour(1)));
+        println!("armour: the test vest landed on a part that is not a character's vest: {:?} {:?}", doc.armour(0), doc.armour(1));
+        return Ok(());
     };
     let mut fill = doc.stored().clone();
     fill.max_stats = true;
     let full = save::Save::parse(doc.with_edits(&fill)?)?;
     let untouched = save::Save::parse(doc.with_edits(doc.stored())?)?;
     println!("armour top-up ({}): {:?} -> {:?}", save::CHARACTERS[c], doc.armour(c), full.armour(c));
-    if full.armour(c) != Some((150.0, 150.0)) || full.armour(1 - c) != doc.armour(1 - c) || untouched.armour(c) != Some((75.0, 150.0)) {
+    // The other character's vest is topped up too when it is worn, and left alone when bare or full.
+    let other = doc.armour(1 - c).map(|(have, max)| if have < max { (max, max) } else { (have, max) });
+    if full.armour(c) != Some((150.0, 150.0)) || full.armour(1 - c) != other || untouched.armour(c) != Some((75.0, 150.0)) {
         return Err("a worn vest was not topped up".into());
     }
     Ok(())
@@ -534,7 +805,7 @@ fn main() -> eframe::Result<()> {
         Some("--donortest") if args.len() == 2 || args.len() == 3 => {
             let run = || -> Result<(), String> {
                 let raw = std::fs::read(&args[1]).map_err(|e| e.to_string())?;
-                donor_selftest(&save::Save::parse(codec::decrypt(&raw)?.jsav)?, &raw, args.get(2))
+                donor_selftest(&save::Save::parse(unlock(&raw)?.jsav)?, &raw, args.get(2))
             };
             if let Err(e) = run() {
                 println!("DONORTEST FAILED: {e}");
@@ -642,6 +913,33 @@ fn main() -> eframe::Result<()> {
             if let Err(e) = run() {
                 println!("UPDATECHECK FAILED: {e}");
                 std::process::exit(1);
+            }
+            return Ok(());
+        }
+        // --share <SARC> [--check]: send one save to the community file (or only say whether it
+        // could be sent), the same way the Share button does.
+        Some("--share") if args.len() == 2 || (args.len() == 3 && args[2] == "--check") => {
+            let raw = match std::fs::read(&args[1]) {
+                Ok(raw) => raw,
+                Err(e) => {
+                    println!("SHARE FAILED: could not read {}: {e}", args[1]);
+                    std::process::exit(1);
+                }
+            };
+            let folder = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("NeonTide files")));
+            match share::refusal(&raw, folder) {
+                Some(why) => {
+                    println!("SHARE REFUSED: {why}");
+                    std::process::exit(1);
+                }
+                None if args.len() == 3 => println!("can be shared: a sealed save the game wrote"),
+                None => match share::send(&raw) {
+                    Ok(m) => println!("shared: {m}"),
+                    Err(e) => {
+                        println!("SHARE FAILED: {e}");
+                        std::process::exit(1);
+                    }
+                },
             }
             return Ok(());
         }

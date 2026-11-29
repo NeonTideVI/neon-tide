@@ -286,6 +286,7 @@ pub const PRESETS: &[(&str, &str, &str, &str)] = &[
     ("zombieb", "zombieb_unique_washingtonbeach_skyblue_preset1", "Oxygen Zombie Bobber", "Retro-styled Western Zombie Bobber with twin exhausts, discovered in a parking lot in Washington Beach."),
     ("zombieb", "zombieb_cmp_finalchapter_methfacility_preset1", "Searing Zombie Bobber", "Western Zombie Bobber owned by a Final Chapter enforcer. Discovered at a rural factory near Belville."),
     ("zorrusso", "zorrusso_excon_rarevehicles_preset1", "Tsunami Zorrusso", "One-of-a-kind Granforma Zorrusso modified to racing specifications, found at a luxury residence in Peacock Estates."),
+    ("nimbus", "nimbus_amb_bootybang_preset1", "Booty Bang Nimbus", "A Lapwing Nimbus in Booty Bang colours. Name from OnlyMoisties/gta6-native-db, used with permission."),
 ];
 
 /// The special version a vehicle's row names in its OriginalPresets column, which holds the hash of

@@ -1,6 +1,6 @@
 # Packages a built Neon Tide into the files of a release, in the folder `dist`:
 #   NeonTide-<version>.zip   NeonTide.exe, README.md, LICENSE.txt, THIRD-PARTY-LICENSES.txt,
-#                            VEHICLE-PICTURE-CREDITS.txt
+#                            VEHICLE-PICTURE-CREDITS.txt, WEAPON-PICTURE-CREDITS.txt, ICON-CREDITS.txt
 #   NeonTide.exe.sha256      the SHA-256 of NeonTide.exe
 #   latest.txt               what the in-app updater reads (version, zip, sha256)
 #   notes.md                 this version's section of CHANGELOG.md, for the release page
@@ -37,6 +37,8 @@ $readme = $readme.Replace('{{CHANGES}}', $history).Replace('{{SHA256}}', $hash)
 [IO.File]::WriteAllText((Join-Path $files 'README.md'), $readme, $utf8)
 Copy-Item LICENSE (Join-Path $files 'LICENSE.txt')
 Copy-Item assets/vehicles/_credits.txt (Join-Path $files 'VEHICLE-PICTURE-CREDITS.txt')
+Copy-Item assets/weapons/_credits.txt (Join-Path $files 'WEAPON-PICTURE-CREDITS.txt')
+Copy-Item assets/icons/_credits.txt (Join-Path $files 'ICON-CREDITS.txt')
 node packaging/third-party-licenses.cjs (Join-Path $files 'THIRD-PARTY-LICENSES.txt')
 if ($LASTEXITCODE -ne 0) { throw 'third-party-licenses.cjs failed' }
 
