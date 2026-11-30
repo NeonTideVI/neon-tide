@@ -15,6 +15,10 @@ installer, no internet needed.
 > Unofficial, fan-made tool. Not made or endorsed by Rockstar Games or Take-Two Interactive.
 > Editing saves is at your own risk: keep a backup.
 
+<p align="center"><img src="media/neon-tide-slideshow.gif" width="820" alt="Neon Tide screens one after another: the main screen, the Wardrobe, the Armory, adding vehicles, the Garage and the skills"></p>
+
+<p align="center"><img src="media/ingame-tempesta.jpg" width="820" alt="A Pegassi Tempesta with the police look at a mod shop in the game"><br><sub>A Tempesta added with Neon Tide, with the police look, at a mod shop in the game.</sub></p>
+
 ## From a hobby project to a community project
 
 Neon Tide started as a hobby project: one person, Rust, and a lot of evenings spent working out

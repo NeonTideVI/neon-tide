@@ -20,6 +20,7 @@
 !/community/
 /community/*
 !/community/neon-tide-icon-512.png
+!/media/
 !/neon-save-editor/
 !/vehicle-dump.cjs
 
