@@ -15,6 +15,10 @@ installer, no internet needed.
 > Unofficial, fan-made tool. Not made or endorsed by Rockstar Games or Take-Two Interactive.
 > Editing saves is at your own risk: keep a backup.
 
+<p align="center"><img src="media/neon-tide-slideshow.gif" width="820" alt="Neon Tide screens one after another: the main screen, the Wardrobe, the Armory, adding vehicles, the Garage and the skills"></p>
+
+<p align="center"><img src="media/ingame-tempesta.jpg" width="820" alt="A Pegassi Tempesta with the police look at a mod shop in the game"><br><sub>A Tempesta added with Neon Tide, with the police look, at a mod shop in the game.</sub></p>
+
 ## From a hobby project to a community project
 
 Neon Tide started as a hobby project: one person, Rust, and a lot of evenings spent working out
@@ -39,7 +43,7 @@ enough to identify a value.
 | **Lucia and Jason** | Strength, Cardio and Focus (level 1 to 4), cash on hand, relationship level |
 | **Buckme bank** | Checking and savings balances. Deposit boxes fill the way the game fills them. |
 | **Garage** | Every vehicle in the save, with picture, class and plate. Type over a plate, swap a stored car's model *(experimental)*, remove a vehicle with its parts and trunk. |
-| **Add vehicles** | A catalog of 194 vehicles (176 land, 18 aircraft) to order from the phone in the game. A police tab (SWAT truck, police Montagne and Maverick, the '19 Buffalo in seven departments' markings, police conversions) *(experimental)*. Copy a stored vehicle from another save *(experimental)*. Seven of the game's special versions, such as the Billionaire sky garage Cheetah *(experimental)*. |
+| **Add vehicles** | A catalog of 194 vehicles (176 land, 18 aircraft) to order from the phone in the game. A police tab (SWAT truck, police Montagne and Maverick, the '19 Buffalo in seven departments' markings, police conversions) *(experimental)*. Copy a stored vehicle from another save *(experimental)*. Seven of the game's special versions, such as the Billionaire sky garage Cheetah *(experimental)*. The Pegassi Tempesta as the standard car or with the police look ("Police look, normal car", also for the '19 Buffalo); added Tempestas can be tuned. |
 | **Armory** | Every weapon each character has, with its fitted parts and ammunition. Add weapons from a catalog of 66, each built with its stock kit, then choose mods per slot (572 to choose from). Give a weapon one of the game's 130 named finishes. Fill one kind of ammunition or all of them, give a weapon to the other character, top up meds. |
 | **Wardrobe** | Each character's clothes and saved outfits. Choose the outfit to wear, put garments into an outfit or take them out, and add clothes from a catalog of 2,699 garments *(experimental)*. **+ Outfit** adds a whole outfit at once: 56 outfits taken from outfits the game saved, such as diving gear, a bathrobe, workout and beach outfits, and Naked. |
 | **One-tap options** | Raise stats and skills together, reset physique, set the criminal profile to Professional, lift the map fog on the 489 of 837 cells the tool knows |
