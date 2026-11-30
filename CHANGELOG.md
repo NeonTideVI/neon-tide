@@ -2,6 +2,12 @@
 
 What changed in each version of Neon Tide. A release takes its notes from its own section here.
 
+## New in 0.5.18
+
+- Garage: the Pegassi Tempesta is offered as the standard car and as "Police look, normal car".
+- Garage: added Tempestas can be tuned.
+- Garage: vehicle builds updated.
+
 ## New in 0.5.17
 
 - Garage: the police Pegassi Tempesta (the Vice Beach patrol car, like the Valiant Tempesta) can be
@@ -9,10 +15,7 @@ What changed in each version of Neon Tide. A release takes its notes from its ow
   light bar and markings included. Before, only a plain police conversion was offered. Tried in
   the game: delivered and driven.
 - Garage: "Police look, normal car" for the police Tempesta and the police '19 Buffalo: the patrol
-  car's parts, markings and light bar included, on the normal car. A police build cannot take fuel
-  or be modded; this one can, because the game does not treat it as a police vehicle. It also gets
-  the registration, wear and trunk rows the game keeps under a car it made itself. Tried in the
-  game on the Tempesta.
+  car's markings and light bar on the normal car.
 
 ## New in 0.5.16
 

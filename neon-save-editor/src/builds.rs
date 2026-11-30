@@ -468,6 +468,17 @@ pub fn police(model: u32) -> Option<&'static [u32]> {
     POLICE.iter().find(|p| p.0 == model).map(|p| p.1)
 }
 
+/// Rows written under a new vehicle of these models, as (item, slot, flag).
+#[rustfmt::skip]
+pub const MOD_ROWS: &[(u32, &[(u32, u32, bool)])] = &[
+    // tempesta
+    (0x1044926f, &[(0x37055c7c, 0x23c538be, false), (0x2d8f078c, 0x9943c09c, false), (0x885c3821, 0xcf21a1b7, false), (0x522f96e6, 0xda287229, false), (0x2e213e8b, 0x7b80d2d4, false), (0xf3907540, 0x91687658, false), (0xe7481c10, 0x5e95f3a0, false), (0x05f395d2, 0xd193f1bb, false), (0x8c474378, 0xf65f2f60, false), (0xe3e36685, 0xfa57cb1b, false), (0x526d470e, 0x6f54fae9, false), (0xe6ea6d2c, 0x629e7636, false), (0xdb6bd880, 0x5758e788, false), (0x4b1fcfda, 0x1a4ef027, false), (0x2052f82b, 0xe990404c, false), (0x2650b00f, 0x94e5b446, false), (0x3be742c4, 0x9f6c488e, false), (0x36167500, 0x302c2bcd, false), (0x70818b4c, 0x4b251743, false), (0x96690f0b, 0xca95cb0f, false), (0x6a145445, 0x9b1c971f, false), (0x3b27b6db, 0x1d475b7f, false), (0x4ae65476, 0x1373dd63, false), (0x99d6475a, 0x46f48b43, false), (0x959bcd43, 0x2cae4214, false), (0xa6339ed2, 0x4428c120, false), (0x4b8259f1, 0x4d149c1b, false)]),
+];
+
+pub fn mod_rows(model: u32) -> Option<&'static [(u32, u32, bool)]> {
+    MOD_ROWS.iter().find(|m| m.0 == model).map(|m| m.1)
+}
+
 /// The roof light bar of a police build (`cmn_siren_roofbar1_02`).
 pub const ROOF_BAR: u32 = 0xb7ec_0dd7;
 
