@@ -46,7 +46,18 @@ $zip = "NeonTide-$version.zip"
 Compress-Archive -Path (Join-Path $files '*') -DestinationPath (Join-Path $dist $zip) -CompressionLevel Optimal
 [IO.File]::WriteAllText((Join-Path $dist 'NeonTide.exe.sha256'), $hash, $utf8)
 [IO.File]::WriteAllText((Join-Path $dist 'latest.txt'), "version=$version`nzip=$zip`nsha256=$($hash.ToLowerInvariant())`n", $utf8)
-[IO.File]::WriteAllText((Join-Path $dist 'notes.md'), $section + "`n`n**SHA-256 of NeonTide.exe:** ``$hash```n", $utf8)
+$download = @"
+### Download
+
+1. Under **Assets** below, click **$zip**.
+2. Unzip it and run **NeonTide.exe**. Nothing to install.
+
+Windows 10 or 11, 64-bit. The step-by-step guide for getting your save off the PS5 is on <https://neontidevi.netlify.app>. ``latest.txt`` and ``NeonTide.exe.sha256`` are for the built-in update check and for checking the file.
+
+---
+
+"@
+[IO.File]::WriteAllText((Join-Path $dist 'notes.md'), $download.Replace("`r`n", "`n").TrimEnd() + "`n`n" + $section + "`n`n**SHA-256 of NeonTide.exe:** ``$hash```n", $utf8)
 
 if ($env:GITHUB_OUTPUT) { "version=$version" | Out-File -Append -Encoding utf8 -FilePath $env:GITHUB_OUTPUT }
 "Neon Tide $version"
