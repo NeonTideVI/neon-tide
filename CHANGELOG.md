@@ -2,6 +2,13 @@
 
 What changed in each version of Neon Tide. A release takes its notes from its own section here.
 
+## New in 0.5.17
+
+- Garage: the police Pegassi Tempesta (the Vice Beach patrol car, like the Valiant Tempesta) can be
+  added with the game's own police build: 128 parts read from a patrol Tempesta driven in a save,
+  light bar and markings included. Before, only a plain police conversion was offered. Tried in
+  the game: delivered and driven.
+
 ## New in 0.5.16
 
 - Wardrobe: + Outfit adds a whole outfit at once. 56 outfits cloned from the saved outfits of a

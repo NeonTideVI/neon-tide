@@ -1807,6 +1807,7 @@ impl App {
             Some("jason") => Screen::Character(1),
             Some("bank") => Screen::Bank,
             Some("armory") | Some("armory-jason") | Some("armory-finishes") => Screen::Armory,
+            Some(s) if s.starts_with("armory-pick=") => Screen::Armory,
             Some("wardrobe") | Some("wardrobe-jason") | Some("wardrobe-outfits") => Screen::Wardrobe,
             Some("garage")
             | Some("garage-models")
@@ -1847,7 +1848,12 @@ impl App {
             armory: Armory {
                 character: (shot_screen.as_deref() == Some("armory-jason")) as usize,
                 page: if shot_screen.as_deref() == Some("armory-finishes") { 2 } else { 0 },
-                selected: (shot_screen.as_deref() == Some("armory-finishes")) as usize,
+                // `--shot ... armory-pick=<n>`: Lucia's Armory on her weapon number n.
+                selected: shot_screen
+                    .as_deref()
+                    .and_then(|s| s.strip_prefix("armory-pick="))
+                    .and_then(|n| n.parse().ok())
+                    .unwrap_or((shot_screen.as_deref() == Some("armory-finishes")) as usize),
                 ..Default::default()
             },
             found: find_saves(),
@@ -1867,7 +1873,7 @@ impl App {
             if matches!(shot_screen.as_deref(), Some("garage-personal") | Some("garage-plate")) {
                 if let Some(l) = &mut app.loaded {
                     if let Some(i) = l.save.vehicles().iter().position(|v| v.plate_writable) {
-                        l.edits.plates[i] = if shot_screen.as_deref() == Some("garage-plate") { "NEON" } else { "VDNEONNL" }.to_string();
+                        l.edits.plates[i] = if shot_screen.as_deref() == Some("garage-plate") { "NEON" } else { "XY4  56Z" }.to_string();
                         app.garage.selected = i;
                         app.garage.reveal = true;
                     }

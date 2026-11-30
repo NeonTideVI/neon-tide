@@ -18,6 +18,11 @@ impl SavedBuild {
         self.item
     }
 
+    /// The rows fitted under the vehicle, as (item, slot, flag), in save order.
+    pub fn fitted_rows(&self) -> Vec<(u32, u32, bool)> {
+        self.children.iter().map(|c| (c.1, c.2, c.4)).collect()
+    }
+
     fn spec(&self) -> u32 {
         u32::from_le_bytes(self.record[16..20].try_into().unwrap())
     }

@@ -318,6 +318,38 @@ fn add_main_row(
     guid
 }
 
+/// The item of a vehicle's registration row (`slotid_registration`); its name is not known. Every
+/// registration row in the saves read holds it, marked true.
+pub const REGISTRATION_ITEM: u32 = 0x1b0f_3a0e;
+
+/// The item of each wear row (`slotid_vmod_<model>_base_wear_<kind>`): the same for every vehicle
+/// in the saves read (names not known).
+const WEAR_ROWS: [(&str, u32); 5] = [("bodywork", 0x7521_f812), ("engine", 0xf976_a238), ("interior", 0xd43a_d209), ("wheels", 0x9b13_bceb), ("tires", 0x7e41_7c7c)];
+
+/// TRIAL. The rows the game keeps under the row of a vehicle it made itself, and that a vehicle an
+/// editor adds never gets (not one of 20 editor-built vehicles in the saves read had a row under
+/// it; 72 of 76 game-built ones did): a registration, the wear of five parts and a trunk. Players
+/// reported that added cars cannot be modded or used at a gas station. Each is (item, slot, flag).
+/// The mod-slot rows (kits, engine, rims and so on) are left out: their items differ per model and
+/// are unknown for most. A trunk is the smallest of the three sizes seen (2, 4 and 10, an upgrade).
+/// Motorcycles get the registration only (none of those read had a trunk); aircraft, boats,
+/// bicycles and trains get nothing.
+/// Switched off in 0.5.17: tried in the game, the game kept the rows but a gas station still
+/// would not serve the car. Kept for a later try (with the mod-slot rows or bytes 24-25).
+pub const VEHICLE_BASICS: bool = false;
+
+pub fn vehicle_basics(model: &crate::vehicles::Model, air: bool) -> Vec<(u32, u32, bool)> {
+    if !VEHICLE_BASICS || air || matches!(model.class, "Bicycle" | "Boat" | "Helicopter" | "Plane" | "Rail") {
+        return Vec::new();
+    }
+    let mut rows = vec![(REGISTRATION_ITEM, joaat("slotid_registration"), true)];
+    if model.class != "Motorcycle" {
+        rows.extend(WEAR_ROWS.iter().map(|&(kind, item)| (item, joaat(&format!("slotid_vmod_{}_base_wear_{kind}", model.id)), false)));
+        rows.push((joaat("vehicle_trunk_storage_2"), joaat("slotid_trunk"), false));
+    }
+    rows
+}
+
 /// A special look for a new vehicle.
 /// A livery or a kit is an item that sits under the vehicle in that model's livery or kits slot.
 /// Their names are not known, so only the ones seen under a vehicle in a save can be offered.
@@ -2463,7 +2495,8 @@ impl Save {
                 return Err(format!("The phone lists {VEHICLE_LIMIT} vehicles and this save already has {}.", pool.cars));
             }
             // A copied vehicle brings a row for each thing fitted to it.
-            let new_rows: usize = edits.added.iter().map(|v| 1 + v.saved.as_ref().map_or(0, |s| s.children.len())).sum();
+            // A new one gets the rows a game-made vehicle has (`vehicle_basics`): seven at most.
+            let new_rows: usize = edits.added.iter().map(|v| 1 + v.saved.as_ref().map_or(if VEHICLE_BASICS { 7 } else { 0 }, |s| s.children.len())).sum();
             if meta.registry_len + (st.0 - meta.rows) + new_rows > ITEM_LIMIT {
                 return Err("This inventory has no room left for another vehicle.".into());
             }
@@ -2582,6 +2615,11 @@ impl Save {
                     for &(parent, item, slot, qty, flag) in &v.children {
                         let child = add_main_row(meta, st, &mut appends, parents[parent], item, slot, qty, flag);
                         parents.push(child);
+                    }
+                } else {
+                    // TRIAL: the registration, wear and trunk rows a game-made vehicle has.
+                    for (item, slot, flag) in vehicle_basics(model, air) {
+                        add_main_row(meta, st, &mut appends, guid, item, slot, 1, flag);
                     }
                 }
             }

@@ -147,7 +147,7 @@ fn selftest(path: &str, dump: Option<&String>) -> Result<(), String> {
     );
     let personal = garage.iter().position(|v| v.plate_writable);
     if let Some(i) = personal {
-        a.plates[i] = "VDNEONNL".to_string();
+        a.plates[i] = "XY4  56Z".to_string();
     }
     if let Some(i) = garage.iter().rposition(|v| v.model_editable) {
         a.models[i] = vehicles::MODELS.iter().find(|m| m.id == "banshee").map_or(a.models[i], |m| m.hash);
@@ -360,6 +360,19 @@ fn selftest(path: &str, dump: Option<&String>) -> Result<(), String> {
         }
         if !target.added.is_empty() {
             println!("  -> added vehicles: {:?} named {:?}, room left {:?}", &cars(&again)[doc.vehicles().len()..], doc.phone_names(&target.added), again.garage_room());
+            // TRIAL: each new vehicle has exactly the registration, wear and trunk rows under it.
+            let builds = again.saved_builds()?;
+            for new in target.added.iter().filter(|v| v.saved.is_none()) {
+                let (Some(model), Some(stock)) = (vehicles::model(new.model), builds::find(new.model)) else { continue };
+                let want: Vec<(u32, u32, bool)> = save::vehicle_basics(model, stock.air);
+                let got: Vec<(u32, u32, bool)> = builds.iter().filter(|b| b.model == new.model).flat_map(|b| b.fitted_rows()).collect();
+                if got != want {
+                    return Err(format!("the {}'s registration, wear and trunk rows did not read back: {} of {}", model.name, got.len(), want.len()));
+                }
+            }
+            if save::VEHICLE_BASICS {
+                println!("  -> new vehicles carry their registration, wear and trunk rows");
+            }
         } // Given weapons must read back on the character who got them, after the ones they had.
         for c in 0..2 {
             let mut expected = armory(&doc)[c].clone();
