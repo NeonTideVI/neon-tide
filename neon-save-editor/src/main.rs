@@ -520,7 +520,7 @@ fn police_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
             }
             println!("  {name} / {label}: {parts} parts{}, reads back as a vehicle with a record", chosen.map_or(String::new(), |c| format!(", paint job {:08x}", c.paint)));
         }
-        // TRIAL: the police parts on the normal spec, with the registration, wear and trunk rows.
+        // The police parts on the normal spec, with the registration, wear and trunk rows.
         if let Some(stock) = builds::find(m.hash).filter(|_| doc.looks(m.hash).iter().any(|l| l.0 == save::Look::PoliceParts)) {
             let mut e = doc.stored().clone();
             e.added = vec![save::NewVehicle { model: m.hash, look: Some(save::Look::PoliceParts), saved: None }];

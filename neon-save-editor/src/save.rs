@@ -385,12 +385,11 @@ pub enum Look {
     /// keeps it, and adds no police part of its own. Whether it fits these on a model they were
     /// not read from is untried.
     Equipped,
-    /// TRIAL: the game's own police build (`crate::builds::police`: markings, light bar) on the
-    /// model's normal spec, item and configuration: a car that should look like the patrol car while
-    /// the game does not take it for a police vehicle. The look comes from the parts (a conversion,
-    /// police spec with civilian parts, came out plain). Untried: whether the siren works, whether the
-    /// game keeps parts that do not belong to the normal spec, and whether fuel and mods then work.
-    /// It gets the registration, wear and trunk rows of `vehicle_basics` whatever `VEHICLE_BASICS` says.
+    /// The game's own police build (`crate::builds::police`: markings, light bar) on the model's
+    /// normal spec, item and configuration, with the registration, wear and trunk rows of
+    /// `basic_rows`. The look comes from the parts, while the game does not take it for a police
+    /// vehicle. Tried in the game (0.5.17): unlike the police build, it takes fuel at a gas station
+    /// and can be modded.
     PoliceParts,
 }
 
@@ -2050,12 +2049,12 @@ impl Save {
     /// and none of those is known.
     pub fn looks(&self, model: u32) -> Vec<(Look, String, String)> {
         let mut looks = self.police_looks(model);
-        // TRIAL: the police build's parts on the normal car.
+        // The police build's parts on the normal car (tried: takes fuel and mods).
         if crate::builds::police(model).is_some() && crate::builds::find(model).is_some_and(|b| !b.air) {
             looks.push((
                 Look::PoliceParts,
                 "Police look, normal car".to_string(),
-                "TRIAL. The parts of the game's own police build (markings, light bar) on the normal car: the game should not treat it as a police vehicle, so it may take fuel and mods. The siren may not work, and the game may drop parts that do not fit the normal car.".to_string(),
+                "The patrol car's parts (markings, light bar) on the normal car: the game does not treat it as a police vehicle, so it takes fuel and can be modded. Tried in the game.".to_string(),
             ));
         }
         // Special versions whose parts were read from a car of that version the game built.
@@ -2545,7 +2544,7 @@ impl Save {
                     // names the police spec's item where the game is known to take it, and the
                     // civilian car's item elsewhere (`police_row_item`). Only for a model that
                     // `looks` offers it for.
-                    // TRIAL: the police parts under the normal spec, item and configuration.
+                    // The police parts under the normal spec, item and configuration.
                     (None, Some(v), Some(Look::PoliceParts)) if crate::builds::police(new.model).is_some() => (v.item, v.config, v.air, v.spec),
                     (None, Some(v), Some(Look::Service("police") | Look::Police(_) | Look::Equipped)) => match police_spec(model) {
                         Some(police) => (police_row_item(model, v), v.config, false, police),
