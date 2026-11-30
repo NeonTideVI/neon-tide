@@ -23,7 +23,7 @@ impl SavedBuild {
         self.children.iter().map(|c| (c.1, c.2, c.4)).collect()
     }
 
-    fn spec(&self) -> u32 {
+    pub fn spec(&self) -> u32 {
         u32::from_le_bytes(self.record[16..20].try_into().unwrap())
     }
 

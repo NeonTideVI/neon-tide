@@ -339,7 +339,16 @@ const WEAR_ROWS: [(&str, u32); 5] = [("bodywork", 0x7521_f812), ("engine", 0xf97
 pub const VEHICLE_BASICS: bool = false;
 
 pub fn vehicle_basics(model: &crate::vehicles::Model, air: bool) -> Vec<(u32, u32, bool)> {
-    if !VEHICLE_BASICS || air || matches!(model.class, "Bicycle" | "Boat" | "Helicopter" | "Plane" | "Rail") {
+    if VEHICLE_BASICS {
+        basic_rows(model, air)
+    } else {
+        Vec::new()
+    }
+}
+
+/// The rows of `vehicle_basics`, whatever the switch says.
+pub fn basic_rows(model: &crate::vehicles::Model, air: bool) -> Vec<(u32, u32, bool)> {
+    if air || matches!(model.class, "Bicycle" | "Boat" | "Helicopter" | "Plane" | "Rail") {
         return Vec::new();
     }
     let mut rows = vec![(REGISTRATION_ITEM, joaat("slotid_registration"), true)];
@@ -376,6 +385,13 @@ pub enum Look {
     /// keeps it, and adds no police part of its own. Whether it fits these on a model they were
     /// not read from is untried.
     Equipped,
+    /// TRIAL: the game's own police build (`crate::builds::police`: markings, light bar) on the
+    /// model's normal spec, item and configuration: a car that should look like the patrol car while
+    /// the game does not take it for a police vehicle. The look comes from the parts (a conversion,
+    /// police spec with civilian parts, came out plain). Untried: whether the siren works, whether the
+    /// game keeps parts that do not belong to the normal spec, and whether fuel and mods then work.
+    /// It gets the registration, wear and trunk rows of `vehicle_basics` whatever `VEHICLE_BASICS` says.
+    PoliceParts,
 }
 
 impl Look {
@@ -441,6 +457,7 @@ pub fn new_vehicle_name(new: &NewVehicle) -> String {
     let Some(m) = crate::vehicles::model(new.model) else { return format!("Unknown model {:08X}", new.model) };
     match (new.look, crate::builds::find(new.model)) {
         (Some(Look::Preset(preset)), _) => special_name(preset, new.model, Some(m)).map_or_else(|| format!("{} (special version)", m.name), str::to_string),
+        (Some(Look::PoliceParts), _) => format!("{} (police look)", m.name),
         (Some(_), _) => format!("{} (police)", m.name),
         (None, Some(b)) => special_name(b.preset, b.model, Some(m)).map_or_else(|| m.name.to_string(), str::to_string),
         (None, None) => m.name.to_string(),
@@ -2033,6 +2050,14 @@ impl Save {
     /// and none of those is known.
     pub fn looks(&self, model: u32) -> Vec<(Look, String, String)> {
         let mut looks = self.police_looks(model);
+        // TRIAL: the police build's parts on the normal car.
+        if crate::builds::police(model).is_some() && crate::builds::find(model).is_some_and(|b| !b.air) {
+            looks.push((
+                Look::PoliceParts,
+                "Police look, normal car".to_string(),
+                "TRIAL. The parts of the game's own police build (markings, light bar) on the normal car: the game should not treat it as a police vehicle, so it may take fuel and mods. The siren may not work, and the game may drop parts that do not fit the normal car.".to_string(),
+            ));
+        }
         // Special versions whose parts were read from a car of that version the game built.
         let base = crate::vehicles::model(model);
         looks.extend(crate::builds::specials(model).map(|s| {
@@ -2496,7 +2521,8 @@ impl Save {
             }
             // A copied vehicle brings a row for each thing fitted to it.
             // A new one gets the rows a game-made vehicle has (`vehicle_basics`): seven at most.
-            let new_rows: usize = edits.added.iter().map(|v| 1 + v.saved.as_ref().map_or(if VEHICLE_BASICS { 7 } else { 0 }, |s| s.children.len())).sum();
+            let new_rows: usize =
+                edits.added.iter().map(|v| 1 + v.saved.as_ref().map_or(if VEHICLE_BASICS || v.look == Some(Look::PoliceParts) { 7 } else { 0 }, |s| s.children.len())).sum();
             if meta.registry_len + (st.0 - meta.rows) + new_rows > ITEM_LIMIT {
                 return Err("This inventory has no room left for another vehicle.".into());
             }
@@ -2519,6 +2545,8 @@ impl Save {
                     // names the police spec's item where the game is known to take it, and the
                     // civilian car's item elsewhere (`police_row_item`). Only for a model that
                     // `looks` offers it for.
+                    // TRIAL: the police parts under the normal spec, item and configuration.
+                    (None, Some(v), Some(Look::PoliceParts)) if crate::builds::police(new.model).is_some() => (v.item, v.config, v.air, v.spec),
                     (None, Some(v), Some(Look::Service("police") | Look::Police(_) | Look::Equipped)) => match police_spec(model) {
                         Some(police) => (police_row_item(model, v), v.config, false, police),
                         None => return Err(format!("The {} has no police build to convert to.", model.name)),
@@ -2568,7 +2596,7 @@ impl Save {
                         Some(Look::Police(choice)) => {
                             crate::builds::police_marked(new.model, choice).ok_or_else(|| format!("The {} has no police build in those markings.", model.name))?
                         }
-                        Some(Look::Service("police")) => crate::builds::police(new.model).unwrap_or(stock.parts).to_vec(),
+                        Some(Look::Service("police") | Look::PoliceParts) => crate::builds::police(new.model).unwrap_or(stock.parts).to_vec(),
                         // A conversion with the shared police parts; a model whose police build
                         // is known has them already and is built as that.
                         Some(Look::Equipped) => crate::builds::police(new.model).map_or_else(|| crate::builds::police_equipped(stock.parts), <[u32]>::to_vec),
@@ -2618,7 +2646,8 @@ impl Save {
                     }
                 } else {
                     // TRIAL: the registration, wear and trunk rows a game-made vehicle has.
-                    for (item, slot, flag) in vehicle_basics(model, air) {
+                    let rows = if new.look == Some(Look::PoliceParts) { basic_rows(model, air) } else { vehicle_basics(model, air) };
+                    for (item, slot, flag) in rows {
                         add_main_row(meta, st, &mut appends, guid, item, slot, 1, flag);
                     }
                 }
