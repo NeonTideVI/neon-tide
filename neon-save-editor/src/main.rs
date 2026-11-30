@@ -147,7 +147,7 @@ fn selftest(path: &str, dump: Option<&String>) -> Result<(), String> {
     );
     let personal = garage.iter().position(|v| v.plate_writable);
     if let Some(i) = personal {
-        a.plates[i] = "VDNEONNL".to_string();
+        a.plates[i] = "XY4  56Z".to_string();
     }
     if let Some(i) = garage.iter().rposition(|v| v.model_editable) {
         a.models[i] = vehicles::MODELS.iter().find(|m| m.id == "banshee").map_or(a.models[i], |m| m.hash);
@@ -360,6 +360,19 @@ fn selftest(path: &str, dump: Option<&String>) -> Result<(), String> {
         }
         if !target.added.is_empty() {
             println!("  -> added vehicles: {:?} named {:?}, room left {:?}", &cars(&again)[doc.vehicles().len()..], doc.phone_names(&target.added), again.garage_room());
+            // TRIAL: each new vehicle has exactly the registration, wear and trunk rows under it.
+            let builds = again.saved_builds()?;
+            for new in target.added.iter().filter(|v| v.saved.is_none()) {
+                let (Some(model), Some(stock)) = (vehicles::model(new.model), builds::find(new.model)) else { continue };
+                let want: Vec<(u32, u32, bool)> = save::vehicle_basics(model, stock.air);
+                let got: Vec<(u32, u32, bool)> = builds.iter().filter(|b| b.model == new.model).flat_map(|b| b.fitted_rows()).collect();
+                if got != want {
+                    return Err(format!("the {}'s registration, wear and trunk rows did not read back: {} of {}", model.name, got.len(), want.len()));
+                }
+            }
+            if save::VEHICLE_BASICS {
+                println!("  -> new vehicles carry their registration, wear and trunk rows");
+            }
         } // Given weapons must read back on the character who got them, after the ones they had.
         for c in 0..2 {
             let mut expected = armory(&doc)[c].clone();
@@ -478,6 +491,9 @@ fn police_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
         let captured = builds::police(m.hash).ok_or("Missing captured police parts.")?;
         let item = police_item(m)?;
         for (look, label, _) in doc.looks(m.hash) {
+            if look == save::Look::PoliceParts {
+                continue;
+            }
             let mut e = doc.stored().clone();
             e.added = vec![save::NewVehicle { model: m.hash, look: Some(look), saved: None }];
             let back = unlock(&lock(&doc.with_edits(&e)?, raw)?)?;
@@ -503,6 +519,20 @@ fn police_selftest(doc: &save::Save, raw: &[u8]) -> Result<(), String> {
                 return Err(format!("the {name} as {label} did not read back as it was built ({} such vehicles, {parts} parts expected)", built.len()));
             }
             println!("  {name} / {label}: {parts} parts{}, reads back as a vehicle with a record", chosen.map_or(String::new(), |c| format!(", paint job {:08x}", c.paint)));
+        }
+        // The police parts on the normal spec, with the registration, wear and trunk rows.
+        if let Some(stock) = builds::find(m.hash).filter(|_| doc.looks(m.hash).iter().any(|l| l.0 == save::Look::PoliceParts)) {
+            let mut e = doc.stored().clone();
+            e.added = vec![save::NewVehicle { model: m.hash, look: Some(save::Look::PoliceParts), saved: None }];
+            let back = unlock(&lock(&doc.with_edits(&e)?, raw)?)?;
+            let again = save::Save::parse(back.jsav)?;
+            let copies = again.saved_builds()?;
+            let built: Vec<_> = copies.iter().filter(|b| b.model == m.hash && b.spec() == stock.spec && b.part_hashes().eq(captured.iter().copied())).collect();
+            let rows = save::basic_rows(m, stock.air);
+            if !back.intact || built.len() != 1 || built[0].inventory_item() != stock.item || built[0].fitted_rows() != rows || !again.owns_model(m.hash) {
+                return Err(format!("the {} with the police look did not read back as it was built", m.name));
+            }
+            println!("  {} / police look on the normal spec: {} parts, {} rows under it, reads back", m.name, captured.len(), rows.len());
         }
     }
     // A conversion with the shared police parts: the civilian parts in their order, then those

@@ -1807,6 +1807,7 @@ impl App {
             Some("jason") => Screen::Character(1),
             Some("bank") => Screen::Bank,
             Some("armory") | Some("armory-jason") | Some("armory-finishes") => Screen::Armory,
+            Some(s) if s.starts_with("armory-pick=") => Screen::Armory,
             Some("wardrobe") | Some("wardrobe-jason") | Some("wardrobe-outfits") => Screen::Wardrobe,
             Some("garage")
             | Some("garage-models")
@@ -1847,7 +1848,12 @@ impl App {
             armory: Armory {
                 character: (shot_screen.as_deref() == Some("armory-jason")) as usize,
                 page: if shot_screen.as_deref() == Some("armory-finishes") { 2 } else { 0 },
-                selected: (shot_screen.as_deref() == Some("armory-finishes")) as usize,
+                // `--shot ... armory-pick=<n>`: Lucia's Armory on her weapon number n.
+                selected: shot_screen
+                    .as_deref()
+                    .and_then(|s| s.strip_prefix("armory-pick="))
+                    .and_then(|n| n.parse().ok())
+                    .unwrap_or((shot_screen.as_deref() == Some("armory-finishes")) as usize),
                 ..Default::default()
             },
             found: find_saves(),
@@ -1867,7 +1873,7 @@ impl App {
             if matches!(shot_screen.as_deref(), Some("garage-personal") | Some("garage-plate")) {
                 if let Some(l) = &mut app.loaded {
                     if let Some(i) = l.save.vehicles().iter().position(|v| v.plate_writable) {
-                        l.edits.plates[i] = if shot_screen.as_deref() == Some("garage-plate") { "NEON" } else { "VDNEONNL" }.to_string();
+                        l.edits.plates[i] = if shot_screen.as_deref() == Some("garage-plate") { "NEON" } else { "XY4  56Z" }.to_string();
                         app.garage.selected = i;
                         app.garage.reveal = true;
                     }
@@ -4402,6 +4408,7 @@ fn extra_vehicle(ui: &mut Ui, p: &Painter, detail: Rect, l: &mut Loaded, state: 
         (Some(name), _) => format!("The phone lists this aircraft as \"{name}\". Order it somewhere wide open: it is dropped on the nearest road."),
         (None, _) if matches!(look, Some(Look::Police(_))) => "The parts come from one street patrol car. Each department choice sets the paint, and the no-roof-bar choice also removes the light bar. Not confirmed in the game yet: listed under the police car's own name it did not show up there at all.".to_string(),
         (None, _) if look.and_then(Look::service) == Some("police") && crate::save::police_known(model.hash) => "The game's own police build of this vehicle: the siren bar, the police parts and the markings of a patrol car the game put on the street, as read from a save. A trial build: order it from the phone, and if it does not arrive, load the save here again, select it and remove it.".to_string(),
+        (None, _) if look == Some(Look::PoliceParts) => "The parts of the game's own police build (markings, light bar) on the normal car. The game does not treat it as a police vehicle: it takes fuel at a gas station and can be modded. Tried in the game.".to_string(),
         (None, _) if look == Some(Look::Equipped) => "A police conversion with police parts: this vehicle's civilian build under the game's police spec, plus the five police parts that the game's own Police Montagne and patrol Buffalo share (the roof light bar is one of them). Untried on this model: the game may fit them, leave them off, or not deliver the car. If it does not arrive, load the save here again, select it and remove it.".to_string(),
         (None, _) if look.and_then(Look::service) == Some("police") => "A police conversion: this vehicle's civilian build under the game's police spec. Its own police parts (siren bar, partition, markings) are not known. Tried in the game with the Stanier G2 and the '07 Buffalo: both were delivered and kept, and the game added no police parts, so expect a plain car. If it does not arrive, load the save here again, select it and remove it.".to_string(),
         (None, _) if model.id == "riot" => "The armoured truck of the game's SWAT units, built with the game's own police parts, siren bar included. A trial build: heavy and emergency vehicles are built the same way as cars, but fewer of them have been tried in the game.".to_string(),
@@ -4457,6 +4464,7 @@ fn extra_vehicle(ui: &mut Ui, p: &Painter, detail: Rect, l: &mut Loaded, state: 
                     Some(Look::Kit(_)) => "KIT",
                     Some(Look::Service("police") | Look::Police(_) | Look::Equipped) => "POLICE",
                     Some(Look::Service(_)) => "SERVICE",
+                    Some(Look::PoliceParts) => "POLICE",
                 };
                 let right = row.right() - if tag.is_empty() { 12.0 } else { 86.0 };
                 let title = rp.layout_no_wrap(name.clone(), semi(14.0), TEXT);
@@ -4644,6 +4652,7 @@ fn versions(ui: &mut Ui, p: &Painter, l: &mut Loaded, state: &mut Garage, hash: 
                     Some(Look::Kit(_)) => ("KIT", PURPLE),
                     Some(Look::Service("police") | Look::Police(_) | Look::Equipped) => ("POLICE", CYAN),
                     Some(Look::Service(_)) => ("SERVICE", GREEN),
+                    Some(Look::PoliceParts) => ("POLICE", CYAN),
                 };
                 let text_right = row.right() - 150.0;
                 let title = rp.layout_no_wrap(name.clone(), semi(15.0), TEXT);

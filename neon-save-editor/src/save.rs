@@ -318,6 +318,47 @@ fn add_main_row(
     guid
 }
 
+/// The item of a vehicle's registration row (`slotid_registration`); its name is not known. Every
+/// registration row in the saves read holds it, marked true.
+pub const REGISTRATION_ITEM: u32 = 0x1b0f_3a0e;
+
+/// The item of each wear row (`slotid_vmod_<model>_base_wear_<kind>`): the same for every vehicle
+/// in the saves read (names not known).
+const WEAR_ROWS: [(&str, u32); 5] = [("bodywork", 0x7521_f812), ("engine", 0xf976_a238), ("interior", 0xd43a_d209), ("wheels", 0x9b13_bceb), ("tires", 0x7e41_7c7c)];
+
+/// TRIAL. The rows the game keeps under the row of a vehicle it made itself, and that a vehicle an
+/// editor adds never gets (not one of 20 editor-built vehicles in the saves read had a row under
+/// it; 72 of 76 game-built ones did): a registration, the wear of five parts and a trunk. Players
+/// reported that added cars cannot be modded or used at a gas station. Each is (item, slot, flag).
+/// The mod-slot rows (kits, engine, rims and so on) are left out: their items differ per model and
+/// are unknown for most. A trunk is the smallest of the three sizes seen (2, 4 and 10, an upgrade).
+/// Motorcycles get the registration only (none of those read had a trunk); aircraft, boats,
+/// bicycles and trains get nothing.
+/// Switched off in 0.5.17: tried in the game, the game kept the rows but a gas station still
+/// would not serve the car. Kept for a later try (with the mod-slot rows or bytes 24-25).
+pub const VEHICLE_BASICS: bool = false;
+
+pub fn vehicle_basics(model: &crate::vehicles::Model, air: bool) -> Vec<(u32, u32, bool)> {
+    if VEHICLE_BASICS {
+        basic_rows(model, air)
+    } else {
+        Vec::new()
+    }
+}
+
+/// The rows of `vehicle_basics`, whatever the switch says.
+pub fn basic_rows(model: &crate::vehicles::Model, air: bool) -> Vec<(u32, u32, bool)> {
+    if air || matches!(model.class, "Bicycle" | "Boat" | "Helicopter" | "Plane" | "Rail") {
+        return Vec::new();
+    }
+    let mut rows = vec![(REGISTRATION_ITEM, joaat("slotid_registration"), true)];
+    if model.class != "Motorcycle" {
+        rows.extend(WEAR_ROWS.iter().map(|&(kind, item)| (item, joaat(&format!("slotid_vmod_{}_base_wear_{kind}", model.id)), false)));
+        rows.push((joaat("vehicle_trunk_storage_2"), joaat("slotid_trunk"), false));
+    }
+    rows
+}
+
 /// A special look for a new vehicle.
 /// A livery or a kit is an item that sits under the vehicle in that model's livery or kits slot.
 /// Their names are not known, so only the ones seen under a vehicle in a save can be offered.
@@ -344,6 +385,12 @@ pub enum Look {
     /// keeps it, and adds no police part of its own. Whether it fits these on a model they were
     /// not read from is untried.
     Equipped,
+    /// The game's own police build (`crate::builds::police`: markings, light bar) on the model's
+    /// normal spec, item and configuration, with the registration, wear and trunk rows of
+    /// `basic_rows`. The look comes from the parts, while the game does not take it for a police
+    /// vehicle. Tried in the game (0.5.17): unlike the police build, it takes fuel at a gas station
+    /// and can be modded.
+    PoliceParts,
 }
 
 impl Look {
@@ -409,6 +456,7 @@ pub fn new_vehicle_name(new: &NewVehicle) -> String {
     let Some(m) = crate::vehicles::model(new.model) else { return format!("Unknown model {:08X}", new.model) };
     match (new.look, crate::builds::find(new.model)) {
         (Some(Look::Preset(preset)), _) => special_name(preset, new.model, Some(m)).map_or_else(|| format!("{} (special version)", m.name), str::to_string),
+        (Some(Look::PoliceParts), _) => format!("{} (police look)", m.name),
         (Some(_), _) => format!("{} (police)", m.name),
         (None, Some(b)) => special_name(b.preset, b.model, Some(m)).map_or_else(|| m.name.to_string(), str::to_string),
         (None, None) => m.name.to_string(),
@@ -2001,6 +2049,14 @@ impl Save {
     /// and none of those is known.
     pub fn looks(&self, model: u32) -> Vec<(Look, String, String)> {
         let mut looks = self.police_looks(model);
+        // The police build's parts on the normal car (tried: takes fuel and mods).
+        if crate::builds::police(model).is_some() && crate::builds::find(model).is_some_and(|b| !b.air) {
+            looks.push((
+                Look::PoliceParts,
+                "Police look, normal car".to_string(),
+                "The patrol car's parts (markings, light bar) on the normal car: the game does not treat it as a police vehicle, so it takes fuel and can be modded. Tried in the game.".to_string(),
+            ));
+        }
         // Special versions whose parts were read from a car of that version the game built.
         let base = crate::vehicles::model(model);
         looks.extend(crate::builds::specials(model).map(|s| {
@@ -2463,7 +2519,9 @@ impl Save {
                 return Err(format!("The phone lists {VEHICLE_LIMIT} vehicles and this save already has {}.", pool.cars));
             }
             // A copied vehicle brings a row for each thing fitted to it.
-            let new_rows: usize = edits.added.iter().map(|v| 1 + v.saved.as_ref().map_or(0, |s| s.children.len())).sum();
+            // A new one gets the rows a game-made vehicle has (`vehicle_basics`): seven at most.
+            let new_rows: usize =
+                edits.added.iter().map(|v| 1 + v.saved.as_ref().map_or(if VEHICLE_BASICS || v.look == Some(Look::PoliceParts) { 7 } else { 0 }, |s| s.children.len())).sum();
             if meta.registry_len + (st.0 - meta.rows) + new_rows > ITEM_LIMIT {
                 return Err("This inventory has no room left for another vehicle.".into());
             }
@@ -2486,6 +2544,8 @@ impl Save {
                     // names the police spec's item where the game is known to take it, and the
                     // civilian car's item elsewhere (`police_row_item`). Only for a model that
                     // `looks` offers it for.
+                    // The police parts under the normal spec, item and configuration.
+                    (None, Some(v), Some(Look::PoliceParts)) if crate::builds::police(new.model).is_some() => (v.item, v.config, v.air, v.spec),
                     (None, Some(v), Some(Look::Service("police") | Look::Police(_) | Look::Equipped)) => match police_spec(model) {
                         Some(police) => (police_row_item(model, v), v.config, false, police),
                         None => return Err(format!("The {} has no police build to convert to.", model.name)),
@@ -2535,7 +2595,7 @@ impl Save {
                         Some(Look::Police(choice)) => {
                             crate::builds::police_marked(new.model, choice).ok_or_else(|| format!("The {} has no police build in those markings.", model.name))?
                         }
-                        Some(Look::Service("police")) => crate::builds::police(new.model).unwrap_or(stock.parts).to_vec(),
+                        Some(Look::Service("police") | Look::PoliceParts) => crate::builds::police(new.model).unwrap_or(stock.parts).to_vec(),
                         // A conversion with the shared police parts; a model whose police build
                         // is known has them already and is built as that.
                         Some(Look::Equipped) => crate::builds::police(new.model).map_or_else(|| crate::builds::police_equipped(stock.parts), <[u32]>::to_vec),
@@ -2582,6 +2642,12 @@ impl Save {
                     for &(parent, item, slot, qty, flag) in &v.children {
                         let child = add_main_row(meta, st, &mut appends, parents[parent], item, slot, qty, flag);
                         parents.push(child);
+                    }
+                } else {
+                    // TRIAL: the registration, wear and trunk rows a game-made vehicle has.
+                    let rows = if new.look == Some(Look::PoliceParts) { basic_rows(model, air) } else { vehicle_basics(model, air) };
+                    for (item, slot, flag) in rows {
+                        add_main_row(meta, st, &mut appends, guid, item, slot, 1, flag);
                     }
                 }
             }
