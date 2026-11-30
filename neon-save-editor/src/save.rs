@@ -318,24 +318,28 @@ fn add_main_row(
     guid
 }
 
-/// The item of a vehicle's registration row (`slotid_registration`); its name is not known. Every
-/// registration row in the saves read holds it, marked true.
+/// A part left out of every record the tool builds.
+pub const OMITTED_PART: u32 = 0xbcd8_a25f;
+
+/// Models offered as the standard car and the police look only.
+pub const POLICE_LOOK_ONLY: [&str; 1] = ["tempesta"];
+
+/// The rows a newly built vehicle gets under its own row.
+pub fn added_rows(model: &crate::vehicles::Model, look: Option<Look>, air: bool) -> Vec<(u32, u32, bool)> {
+    match crate::builds::mod_rows(model.hash) {
+        Some(rows) => rows.to_vec(),
+        None if look == Some(Look::PoliceParts) => basic_rows(model, air),
+        None => vehicle_basics(model, air),
+    }
+}
+
+/// The item of a registration row (`slotid_registration`).
 pub const REGISTRATION_ITEM: u32 = 0x1b0f_3a0e;
 
-/// The item of each wear row (`slotid_vmod_<model>_base_wear_<kind>`): the same for every vehicle
-/// in the saves read (names not known).
+/// The item of each wear row (`slotid_vmod_<model>_base_wear_<kind>`).
 const WEAR_ROWS: [(&str, u32); 5] = [("bodywork", 0x7521_f812), ("engine", 0xf976_a238), ("interior", 0xd43a_d209), ("wheels", 0x9b13_bceb), ("tires", 0x7e41_7c7c)];
 
-/// TRIAL. The rows the game keeps under the row of a vehicle it made itself, and that a vehicle an
-/// editor adds never gets (not one of 20 editor-built vehicles in the saves read had a row under
-/// it; 72 of 76 game-built ones did): a registration, the wear of five parts and a trunk. Players
-/// reported that added cars cannot be modded or used at a gas station. Each is (item, slot, flag).
-/// The mod-slot rows (kits, engine, rims and so on) are left out: their items differ per model and
-/// are unknown for most. A trunk is the smallest of the three sizes seen (2, 4 and 10, an upgrade).
-/// Motorcycles get the registration only (none of those read had a trunk); aircraft, boats,
-/// bicycles and trains get nothing.
-/// Switched off in 0.5.17: tried in the game, the game kept the rows but a gas station still
-/// would not serve the car. Kept for a later try (with the mod-slot rows or bytes 24-25).
+/// Registration, wear and trunk rows for every new vehicle: off.
 pub const VEHICLE_BASICS: bool = false;
 
 pub fn vehicle_basics(model: &crate::vehicles::Model, air: bool) -> Vec<(u32, u32, bool)> {
@@ -346,7 +350,8 @@ pub fn vehicle_basics(model: &crate::vehicles::Model, air: bool) -> Vec<(u32, u3
     }
 }
 
-/// The rows of `vehicle_basics`, whatever the switch says.
+/// Registration, wear and trunk rows; none for aircraft, boats, bicycles and trains, the
+/// registration only for motorcycles.
 pub fn basic_rows(model: &crate::vehicles::Model, air: bool) -> Vec<(u32, u32, bool)> {
     if air || matches!(model.class, "Bicycle" | "Boat" | "Helicopter" | "Plane" | "Rail") {
         return Vec::new();
@@ -385,11 +390,8 @@ pub enum Look {
     /// keeps it, and adds no police part of its own. Whether it fits these on a model they were
     /// not read from is untried.
     Equipped,
-    /// The game's own police build (`crate::builds::police`: markings, light bar) on the model's
-    /// normal spec, item and configuration, with the registration, wear and trunk rows of
-    /// `basic_rows`. The look comes from the parts, while the game does not take it for a police
-    /// vehicle. Tried in the game (0.5.17): unlike the police build, it takes fuel at a gas station
-    /// and can be modded.
+    /// The game's own police build's parts (`crate::builds::police`) on the model's normal spec,
+    /// item and configuration.
     PoliceParts,
 }
 
@@ -534,7 +536,7 @@ const VEHICLE_COLUMNS: [(&str, NewCell); 19] = [
 /// The packed record of a stock vehicle, as the game stores a parked one: a header, the parts of
 /// the configuration (section 1), a full fuel tank (section 5), the plate (section 7) and the
 /// terminator. `footer` is the value after the terminator mark, taken from a record of the save.
-fn build_record(spec: u32, model: u32, list: &[u32], plate: &str, footer: u32) -> Vec<u8> {
+fn build_record(spec: u32, model: u32, list: &[u32], plate: &str, footer: u32, number: u16) -> Vec<u8> {
     let parts = 4 * (list.len() + 1);
     let mut b = vec![0u8; 38 + parts];
     let put = |b: &mut Vec<u8>, at: usize, v: u32| b[at..at + 4].copy_from_slice(&v.to_le_bytes());
@@ -544,6 +546,8 @@ fn build_record(spec: u32, model: u32, list: &[u32], plate: &str, footer: u32) -
     for (i, part) in list.iter().enumerate() {
         put(&mut b, 42 + 4 * i, *part);
     }
+    // Bytes 24-25: the record's number (0 = none).
+    b[24..26].copy_from_slice(&number.to_le_bytes());
     // Fuel: section 5, flagged, twelve bytes starting with the level as a float.
     for v in [5u32, 12, 1, 1.0f32.to_bits(), 0, 0] {
         b.extend_from_slice(&v.to_le_bytes());
@@ -2048,14 +2052,9 @@ impl Save {
     /// offered as an experiment. A named preset, a livery or a kit needs its own parts list too,
     /// and none of those is known.
     pub fn looks(&self, model: u32) -> Vec<(Look, String, String)> {
-        let mut looks = self.police_looks(model);
-        // The police build's parts on the normal car (tried: takes fuel and mods).
+        let mut looks = if crate::vehicles::model(model).is_some_and(|m| POLICE_LOOK_ONLY.contains(&m.id)) { Vec::new() } else { self.police_looks(model) };
         if crate::builds::police(model).is_some() && crate::builds::find(model).is_some_and(|b| !b.air) {
-            looks.push((
-                Look::PoliceParts,
-                "Police look, normal car".to_string(),
-                "The patrol car's parts (markings, light bar) on the normal car: the game does not treat it as a police vehicle, so it takes fuel and can be modded. Tried in the game.".to_string(),
-            ));
+            looks.push((Look::PoliceParts, "Police look, normal car".to_string(), "The patrol car's markings and light bar on the normal car.".to_string()));
         }
         // Special versions whose parts were read from a car of that version the game built.
         let base = crate::vehicles::model(model);
@@ -2519,9 +2518,16 @@ impl Save {
                 return Err(format!("The phone lists {VEHICLE_LIMIT} vehicles and this save already has {}.", pool.cars));
             }
             // A copied vehicle brings a row for each thing fitted to it.
-            // A new one gets the rows a game-made vehicle has (`vehicle_basics`): seven at most.
-            let new_rows: usize =
-                edits.added.iter().map(|v| 1 + v.saved.as_ref().map_or(if VEHICLE_BASICS || v.look == Some(Look::PoliceParts) { 7 } else { 0 }, |s| s.children.len())).sum();
+            let new_rows: usize = edits
+                .added
+                .iter()
+                .map(|v| {
+                    1 + v
+                        .saved
+                        .as_ref()
+                        .map_or(crate::builds::mod_rows(v.model).map_or(if VEHICLE_BASICS || v.look == Some(Look::PoliceParts) { 7 } else { 0 }, <[_]>::len), |s| s.children.len())
+                })
+                .sum();
             if meta.registry_len + (st.0 - meta.rows) + new_rows > ITEM_LIMIT {
                 return Err("This inventory has no room left for another vehicle.".into());
             }
@@ -2544,7 +2550,6 @@ impl Save {
                     // names the police spec's item where the game is known to take it, and the
                     // civilian car's item elsewhere (`police_row_item`). Only for a model that
                     // `looks` offers it for.
-                    // The police parts under the normal spec, item and configuration.
                     (None, Some(v), Some(Look::PoliceParts)) if crate::builds::police(new.model).is_some() => (v.item, v.config, v.air, v.spec),
                     (None, Some(v), Some(Look::Service("police") | Look::Police(_) | Look::Equipped)) => match police_spec(model) {
                         Some(police) => (police_row_item(model, v), v.config, false, police),
@@ -2602,7 +2607,9 @@ impl Save {
                         Some(Look::Preset(preset)) => crate::builds::special(new.model, preset).map_or(stock.parts, |s| s.parts).to_vec(),
                         _ => stock.parts.to_vec(),
                     };
-                    build_record(spec, stock.model, &parts, &plate, footer)
+                    let parts: Vec<u32> = parts.into_iter().filter(|&p| p != OMITTED_PART).collect();
+                    let number = if crate::builds::mod_rows(new.model).is_some() { ((key >> 16) as u16 ^ key as u16).max(1) } else { 0 };
+                    build_record(spec, stock.model, &parts, &plate, footer, number)
                 };
                 let data: Vec<String> = bytes.iter().map(|x| x.to_string()).collect();
                 records.push_str(&format!(
@@ -2618,6 +2625,8 @@ impl Save {
                         NewCell::Parent => pool.parent.to_string(),
                         NewCell::Item => number(item, signed),
                         NewCell::Slot => number(joaat("slotid_vehicle_0"), signed),
+                        // A serial of its own for a model with rows in `crate::builds::MOD_ROWS`.
+                        NewCell::Config if saved.is_none() && crate::builds::mod_rows(new.model).is_some() => number(joaat(&format!("neontide:{}:{key:08x}", model.id)), signed),
                         NewCell::Config => number(config, signed),
                         NewCell::Preset => number(
                             match (saved, new.look) {
@@ -2644,9 +2653,7 @@ impl Save {
                         parents.push(child);
                     }
                 } else {
-                    // TRIAL: the registration, wear and trunk rows a game-made vehicle has.
-                    let rows = if new.look == Some(Look::PoliceParts) { basic_rows(model, air) } else { vehicle_basics(model, air) };
-                    for (item, slot, flag) in rows {
+                    for (item, slot, flag) in added_rows(model, new.look, air) {
                         add_main_row(meta, st, &mut appends, guid, item, slot, 1, flag);
                     }
                 }

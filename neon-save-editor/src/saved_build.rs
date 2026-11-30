@@ -18,6 +18,16 @@ impl SavedBuild {
         self.item
     }
 
+    /// Record bytes 24-25 (0 = none).
+    pub fn number(&self) -> u16 {
+        u16::from_le_bytes([self.record[24], self.record[25]])
+    }
+
+    /// The row's serial (the config column).
+    pub fn serial(&self) -> u32 {
+        self.config
+    }
+
     /// The rows fitted under the vehicle, as (item, slot, flag), in save order.
     pub fn fitted_rows(&self) -> Vec<(u32, u32, bool)> {
         self.children.iter().map(|c| (c.1, c.2, c.4)).collect()

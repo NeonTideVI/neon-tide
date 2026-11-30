@@ -1,6 +1,6 @@
 [package]
 name = "neon-save-editor"
-version = "0.5.17"
+version = "0.5.18"
 edition = "2021"
 description = "Neon Tide, a save editor for GTA VI story saves on PS5"
 license = "GPL-3.0-or-later"
