@@ -848,6 +848,9 @@ pub struct Edits {
     pub outfit: [u32; 2],
     /// Saved outfits whose garments are changed: (character, outfit key, (item, state) per garment).
     pub outfit_kits: Vec<(usize, u32, Vec<(u32, u32)>)>,
+    /// Characters whose outfit was applied with "Wear this outfit": the clothes the game keeps
+    /// worn outside the outfit are taken off for them when the save is written.
+    pub worn_set: [bool; 2],
 }
 
 /// A weapon to add from the catalog: who gets it, the weapon, and the mods to build it with as
@@ -1555,6 +1558,7 @@ impl Save {
             finishes: Vec::new(),
             outfit: [0, 1].map(|c| outfits[c].as_ref().map_or(0, |o: &Outfits| o.active)),
             outfit_kits: Vec::new(),
+            worn_set: [false, false],
             reveal_map: false,
             max_stats: false,
             restack: false,

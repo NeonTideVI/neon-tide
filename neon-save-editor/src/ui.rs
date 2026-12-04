@@ -1733,6 +1733,7 @@ fn change_count(a: &Edits, b: &Edits) -> usize {
         + a.new_garments.len()
         + a.finishes.len()
         + (0..2).filter(|&c| a.outfit[c] != b.outfit[c]).count()
+        + (0..2).filter(|&c| a.worn_set[c] != b.worn_set[c]).count()
         + a.outfit_kits.len()
         + (a.professional != b.professional) as usize
         + (a.relationship != b.relationship) as usize
