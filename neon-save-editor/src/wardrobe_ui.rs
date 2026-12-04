@@ -455,6 +455,8 @@ pub(super) fn wardrobe(ui: &mut Ui, area: Rect, l: &mut Loaded, stored: &Edits, 
         badge(&p, pos2(wear.right(), wear.center().y), if now { "WEARING" } else { "WEAR NEXT" }, if now { GREEN } else { ORANGE });
     } else if button(ui, Id::new(("wardrobe-wear", c)), wear, "Wear this outfit", Kind::Primary, true) {
         l.edits.outfit[c] = key;
+        // Take off the clothes the game keeps worn outside the outfit (see `closet.rs`).
+        l.edits.worn_set[c] = true;
     }
     let rows_rect = Rect::from_min_max(pos2(mid.left() + 8.0, mid.top() + 78.0), pos2(mid.right() - 6.0, mid.bottom() - 40.0));
     let hint =

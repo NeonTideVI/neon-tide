@@ -39,6 +39,8 @@ pub struct Closet {
     ends: [usize; 7],
     rows: usize,
     pub clothes: Vec<Garment>,
+    /// The span of each row's value in the flags column (where `worn` is written).
+    flag_spans: Vec<Span>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -125,7 +127,7 @@ pub(super) fn parse_closet(b: &[u8], code: usize, n: usize) -> Res<Option<Closet
         return Ok(None);
     }
     let clothes = (0..rows).map(|i| Garment { item: c_items[i] as u32, slot: c_slots[i] as u32, worn: &b[flags[i].0..flags[i].1] == b"true" }).collect();
-    Ok(Some(Closet { wardrobe: guids[w], ends, rows, clothes }))
+    Ok(Some(Closet { wardrobe: guids[w], ends, rows, clothes, flag_spans: flags }))
 }
 
 /// Each character's saved outfits, [Lucia, Jason], when laid out as in the saves examined.
@@ -285,6 +287,28 @@ impl Save {
             out.push((o.active_span, text.clone()));
             if let Some(span) = o.preferred_span {
                 out.push((span, text));
+            }
+        }
+        // Wearing an outfit also takes off the clothes the game keeps worn outside it: any
+        // clothing row still flagged worn that the worn outfit does not list. Without this the
+        // game shows them as "also worn" on top of the outfit (a hoodie, socks, shoes...).
+        for c in 0..2 {
+            if !edits.worn_set[c] {
+                continue;
+            }
+            let Some(closet) = self.closets[c].as_ref() else { continue };
+            let want = edits.outfit[c];
+            let target = edits
+                .outfit_kits
+                .iter()
+                .find(|e| e.0 == c && e.1 == want)
+                .map(|e| e.2.as_slice())
+                .or_else(|| self.outfits[c].as_ref().and_then(|o| o.list.iter().find(|x| x.key == want)).map(|x| x.kits.as_slice()));
+            let target = target.unwrap_or(&[]);
+            for (i, g) in closet.clothes.iter().enumerate() {
+                if g.worn && !target.iter().any(|k| k.0 == g.item) {
+                    out.push((closet.flag_spans[i], "false".to_string()));
+                }
             }
         }
         Ok(added)
